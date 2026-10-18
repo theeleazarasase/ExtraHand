@@ -1,0 +1,39 @@
+Sphere R=27.0 mm, bases on r=32.0 mm, swivel +/-40.0 deg, max squeeze 10.0 x weight
+
+Contact travel per digit from swivel alone: -19.3 deg of object angle
+
+1) HOLD GRAPH: min pad friction coefficient for the other digits to hold the object when one digit is released (equator contacts, best swivel)
+                                           hard point           soft pad 3 mm           soft pad 6 mm
+  radial-3 (TriGait)
+    release digit 0                                  inf                    0.59                    0.51
+    release digit 1                                  inf                    0.59                    0.51
+    release digit 2                                  inf                    0.59                    0.51
+  opposed-3 (thumb, Model O/Barrett-like)
+    release thumb                                    inf                    1.87                    1.60
+    release digit 1                                  inf                    0.17                    0.15
+    release digit 2                                  inf                    0.17                    0.15
+  thumb+3 (Allegro/LEAP-like, 4 digits)
+    release thumb                                   0.93                    0.93                    0.93
+    release digit 1                                 0.05                    0.05                    0.05
+    release digit 2                                 0.04                    0.04                    0.04
+    release digit 3                                 0.05                    0.05                    0.05
+
+2) ACTUATION + VERDICT (hold uses soft pad 3 mm)
+  radial-3 (TriGait)
+    A6 full                            drive/reset/release per phase [DDD RRR LLL]  silicone: CONTINUOUS | bare PETG: bounded
+    A4 coupled swivel                  drive/reset/release per phase [DDD --- LLL]  silicone: bounded | bare PETG: bounded
+    A3 swivel locked                   drive/reset/release per phase [--- --- LLL]  silicone: none | bare PETG: none
+    A2 whiffletree + coupled swivel    drive/reset/release per phase [DDD --- ---]  silicone: bounded | bare PETG: bounded
+    A1 whiffletree, locked             drive/reset/release per phase [--- --- ---]  silicone: none | bare PETG: none
+  opposed-3 (thumb, Model O/Barrett-like)
+    A6 full                            drive/reset/release per phase [DDD RRR LLL]  silicone: bounded | bare PETG: bounded
+    A4 coupled swivel                  drive/reset/release per phase [--- --- LLL]  silicone: none | bare PETG: none
+    A3 swivel locked                   drive/reset/release per phase [--- --- LLL]  silicone: none | bare PETG: none
+    A2 whiffletree + coupled swivel    drive/reset/release per phase [--- --- ---]  silicone: none | bare PETG: none
+    A1 whiffletree, locked             drive/reset/release per phase [--- --- ---]  silicone: none | bare PETG: none
+  thumb+3 (Allegro/LEAP-like, 4 digits)
+    A8 full                            drive/reset/release per phase [DDDD RRRR LLLL]  silicone: CONTINUOUS | bare PETG: bounded
+    A5 coupled swivel                  drive/reset/release per phase [---- ---- LLLL]  silicone: none | bare PETG: none
+    A4 swivel locked                   drive/reset/release per phase [---- ---- LLLL]  silicone: none | bare PETG: none
+    A2 whiffletree + coupled swivel    drive/reset/release per phase [---- ---- ----]  silicone: none | bare PETG: none
+    A1 whiffletree, locked             drive/reset/release per phase [---- ---- ----]  silicone: none | bare PETG: none
