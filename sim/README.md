@@ -1,6 +1,6 @@
 # extraHand simulation (MuJoCo)
 
-The hand was called TriGait while this simulation was written; file names keep `trigait_*`.
+The hand was called TriGait while this simulation was written; it is now extraHand everywhere.
 Moved here from `hand_ablation/` of the Underactuated_Hand_MuJoCo project. The plan is `../docs/CORL_PLATFORM_PLAN.md`; the proofs are in `../docs/PROOFS.md`.
 
 The new hand from `../docs/CORL_PLATFORM_PLAN.md`: three identical fingers at 120° on a Ø80 mm palm (the CAD grew it to Ø86; the simulated palm disc does not affect contact),
@@ -8,20 +8,20 @@ each with a ±40° base swivel and two flexion joints (45 / 35 mm links) curled 
 elastic return. The tendon model is the one from the Yale Model O twin (`twin.py` in the original `hand_ablation/` study). Five actuation cartridges change
 **only** the tendon/actuator coupling; every configuration has the same bodies, joints and qpos layout.
 
-![TriGait in each configuration](trigait.png)
+![extraHand in each configuration](extrahand.png)
 
 | File | What it does |
 |---|---|
-| `trigait.py` | Parametric generator. `build(cfg)` returns MJCF for the ladder `A6/A4/A3/A2/A1` and the extended candidates `A9/A6d/A4c/H3/C1`; running it writes `models/trigait_*.xml`. Geometry, spring/tendon and mechanism constants are named at the top. `Drive` maps actions to controls and holds the rules MJCF cannot express (A4c clutches, C1 camshaft). |
-| `trigait_rank.py` | The §4.1 rank test (docs/PROOFS.md, Proof 2) → `results_trigait_rank.md/.json` |
-| `trigait_env.py` | `TriGaitRotateEnv(cfg)`: gymnasium env, palm-down continuous rotation about the palm normal |
-| `trigait_smoke.py` | env checker + fixed policies + 20k-step PPO for A6 and A3 → `results_trigait_smoke.json` |
-| `trigait_gaits.py` | scripted-gait screen for all 10 designs (30 s, go = ≥ 0.3 rad/s, no drop) → `results_trigait_gaits.md/.json`, `trigait_gaits.png` |
-| `trigait_render.py` | → `trigait.png` (ladder), `trigait_candidates.png` (candidates mid-gait) |
+| `extrahand.py` | Parametric generator. `build(cfg)` returns MJCF for the ladder `A6/A4/A3/A2/A1` and the extended candidates `A9/A6d/A4c/H3/C1`; running it writes `models/extrahand_*.xml`. Geometry, spring/tendon and mechanism constants are named at the top. `Drive` maps actions to controls and holds the rules MJCF cannot express (A4c clutches, C1 camshaft). |
+| `extrahand_rank.py` | The §4.1 rank test (docs/PROOFS.md, Proof 2) → `results_extrahand_rank.md/.json` |
+| `extrahand_env.py` | `ExtraHandRotateEnv(cfg)`: gymnasium env, palm-down continuous rotation about the palm normal |
+| `extrahand_smoke.py` | env checker + fixed policies + 20k-step PPO for A6 and A3 → `results_extrahand_smoke.json` |
+| `extrahand_gaits.py` | scripted-gait screen for all 10 designs (30 s, go = ≥ 0.3 rad/s, no drop) → `results_extrahand_gaits.md/.json`, `extrahand_gaits.png` |
+| `extrahand_render.py` | → `extrahand.png` (ladder), `extrahand_candidates.png` (candidates mid-gait) |
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt     # from the repo root
-cd sim && ../.venv/bin/python trigait.py && ../.venv/bin/python trigait_rank.py && ../.venv/bin/python -W ignore trigait_smoke.py && ../.venv/bin/python -W ignore trigait_gaits.py && ../.venv/bin/python -W ignore trigait_render.py
+cd sim && ../.venv/bin/python extrahand.py && ../.venv/bin/python extrahand_rank.py && ../.venv/bin/python -W ignore extrahand_smoke.py && ../.venv/bin/python -W ignore extrahand_gaits.py && ../.venv/bin/python -W ignore extrahand_render.py
 ```
 
 **How the cartridges are modelled.** An independent spool is one fixed tendon over a finger's prox +
@@ -92,10 +92,10 @@ What this says:
 - **A6** passes both conditions at every grasp tested.
 - **Not modelled:** contacts are assumed to stick. Rolling and sliding gaits are outside the test.
 
-**Scripted-gait screen** (`trigait_gaits.py`). Every design runs a 3-phase finger gait for 30 s, and
+**Scripted-gait screen** (`extrahand_gaits.py`). Every design runs a 3-phase finger gait for 30 s, and
 the screen keeps the best of 48–90 gait settings. Go means ≥ 0.3 rad/s with no drop.
 
-![gait screen](trigait_gaits.png)
+![gait screen](extrahand_gaits.png)
 
 | Design | Motors | Best rate (rad/s) | Rotation in 30 s (rad) | Gait settings that dropped | Go |
 |---|---|---|---|---|---|
@@ -118,9 +118,9 @@ the screen keeps the best of 48–90 gait settings. Go means ≥ 0.3 rad/s with 
 - **A9.** Its 0.28 rad/s reflects a hand-written gait for position-controlled joints, not its
   actuation; a learned policy should settle it.
 
-![candidates mid-gait](trigait_candidates.png)
+![candidates mid-gait](extrahand_candidates.png)
 
-**Environment** (`trigait_env.py`).
+**Environment** (`extrahand_env.py`).
 - **Action:** one value in [-1, 1] per motor. These are absolute targets: tendon command (a+1)/2, swivel a·40°.
 - **Observation:** hand qpos and qvel, the previous action, and the object's position, quaternion and
   angular velocity (privileged), plus the 3 fingertip touch sensors.

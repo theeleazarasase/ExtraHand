@@ -9,11 +9,11 @@ CPU smoke test of the palm-down rotation env for A6 and A3.
               (A6: bounded back-and-forth object rotation, |ω| > 0 ; A3: nothing to sweep)
 3. a short PPO run (stable-baselines3, 4 envs, 20k steps) to show the env trains end to end
 
-  python trigait_smoke.py [steps]   -> results_trigait_smoke.json
+  python extrahand_smoke.py [steps]   -> results_extrahand_smoke.json
 """
 import sys, time, json, numpy as np
 from gymnasium.utils.env_checker import check_env
-from trigait_env import TriGaitRotateEnv
+from extrahand_env import ExtraHandRotateEnv
 
 PPO_STEPS = int(sys.argv[1]) if len(sys.argv) > 1 else 20_000
 
@@ -28,7 +28,7 @@ def policy(name, env, rng):
 
 
 def rollout(cfg, name, eps=3, steps=200):
-    env = TriGaitRotateEnv(cfg, max_steps=steps); rng = np.random.default_rng(0); out = []
+    env = ExtraHandRotateEnv(cfg, max_steps=steps); rng = np.random.default_rng(0); out = []
     t0 = time.time(); n = 0
     for ep in range(eps):
         env.reset(seed=ep); act = policy(name, env, rng); R = 0.0; absw = []
@@ -50,7 +50,7 @@ def rollout(cfg, name, eps=3, steps=200):
 def ppo(cfg):
     from stable_baselines3 import PPO
     from stable_baselines3.common.env_util import make_vec_env
-    venv = make_vec_env(lambda: TriGaitRotateEnv(cfg, max_steps=200), n_envs=4, seed=0)
+    venv = make_vec_env(lambda: ExtraHandRotateEnv(cfg, max_steps=200), n_envs=4, seed=0)
     model = PPO("MlpPolicy", venv, n_steps=512, batch_size=256, n_epochs=5, learning_rate=3e-4,
                 gamma=0.99, verbose=0, seed=0, device="cpu")
     t0 = time.time(); model.learn(PPO_STEPS); dt = time.time() - t0
@@ -66,7 +66,7 @@ def ppo(cfg):
 if __name__ == "__main__":
     res = {}
     for cfg in ("A6", "A3"):
-        print(f"[{cfg}] check_env"); check_env(TriGaitRotateEnv(cfg), skip_render_check=True)
+        print(f"[{cfg}] check_env"); check_env(ExtraHandRotateEnv(cfg), skip_render_check=True)
         res[cfg] = {p: rollout(cfg, p) for p in ("hold", "random", "stroke")}
         res[cfg]["ppo"] = ppo(cfg)
-    json.dump(res, open("results_trigait_smoke.json", "w"), indent=1)
+    json.dump(res, open("results_extrahand_smoke.json", "w"), indent=1)

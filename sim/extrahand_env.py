@@ -1,10 +1,10 @@
 """
-Palm-down continuous z-rotation task for the TriGait hand (CORL plan §3), gymnasium API.
+Palm-down continuous z-rotation task for the extraHand hand (CORL plan §3), gymnasium API.
 
-  env = TriGaitRotateEnv(cfg="A6")      # any of A6 / A4 / A3 / A2 / A1
+  env = ExtraHandRotateEnv(cfg="A6")      # any of A6 / A4 / A3 / A2 / A1
   obs, info = env.reset(seed=0); obs, r, terminated, truncated, info = env.step(env.action_space.sample())
 
-Action  one value per motor in [-1, 1], absolute targets, mapped by trigait.Drive:
+Action  one value per motor in [-1, 1], absolute targets, mapped by extrahand.Drive:
         flexion spool i -> tendon command (a+1)/2 in [0, 1];  swivel servo -> a * 40°
         A9: per-joint position targets; A6d: 6 tendon commands; A4c: 3 tendons + ring speed
         (clutches engage while a tendon command > 0.5); H3: 3 tendons; C1: one camshaft speed.
@@ -21,13 +21,13 @@ swivels at 0) with a small random object offset.
 """
 import numpy as np, mujoco, gymnasium as gym
 from gymnasium import spaces
-from trigait import build, Drive
+from extrahand import build, Drive
 
 PALM_N = np.array([0, 0, -1.0])
 GRASP_FLEX = 0.7
 
 
-class TriGaitRotateEnv(gym.Env):
+class ExtraHandRotateEnv(gym.Env):
     metadata = {"render_modes": ["rgb_array"], "render_fps": 20}
 
     def __init__(self, cfg="A6", obj="sphere", obj_r=0.027, obj_m=0.075, friction=1.0,

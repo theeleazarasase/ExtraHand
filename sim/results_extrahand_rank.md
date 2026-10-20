@@ -5,7 +5,7 @@
 | A3 | 3 | 3 spools | locked | 0.997 / 1.000 (fail) | 0.000 (fail) | no | **no** |
 | A2 | 2 | 1 spool + whiffletree | ring | 0.000 / 0.270 (symmetric grasps only) | 0.000 (fail) | yes | **no** |
 | A1 | 1 | 1 spool + whiffletree | locked | 0.999 / 1.000 (fail) | 0.000 (fail) | no | **no** |
-| A9 | 9 | 9 position servos | independent | 0.000 / 0.000 (pass) | 0.205 (pass) | yes | **yes** |
+| A9 | 9 | 9 position servos | independent | 0.000 / 0.000 (pass) | 0.190 (pass) | yes | **yes** |
 | A6d | 6 | 2 tendons / finger, sum | difference of the 2 tendons | 0.000 / 0.000 (pass) | 0.039 (pass) | yes | **yes** |
 | A4c (phase-dependent S) | 4 | 3 spools | continuous ring + tension clutches | 0.000 / 0.352 (symmetric grasps only) | 0.146 (pass) | yes | **symmetric grasps only** |
 | H3 (contact-constrained S) | 3 | 3 spools | contact-triggered (tendon, preloaded spring) | 0.000 / 0.000 (pass) | 0.000 (fail) | yes | **no** |

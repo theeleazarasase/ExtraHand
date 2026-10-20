@@ -18,5 +18,5 @@ Also in `docs/`: `CORL_PLATFORM_PLAN.md` (the platform plan) and `PROOFS.md` (th
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cd cad && ../.venv/bin/python preview.py     # CAD preview + interference check
-cd ../sim && ../.venv/bin/python trigait_rank.py   # rank test
+cd ../sim && ../.venv/bin/python extrahand_rank.py   # rank test
 ```

@@ -83,7 +83,7 @@ The fingertip velocities are v = J(q) q̇.
 
 This is a **rank / range condition** on the reduced matrix G_ij = [t_iᵀ J_i; t_jᵀ J_j; n_iᵀ J_i; n_jᵀ J_j] S. It has the same structure as Ogata's controllability rank test (§9–6): a configuration that fails it cannot reach the rotating state, whatever the controller does.
 
-**Predictions to test with RL** (computed in the TriGait twin session):
+**Predictions to test with RL** (computed in the extraHand twin session):
 
 | Config | Why | Predicted rotation |
 |---|---|---|

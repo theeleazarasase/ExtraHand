@@ -14,7 +14,7 @@ actuation cartridge and the mount for the arm's ISO 9409-1-50 tool flange. It fo
 
 | File | Role |
 |---|---|
-| `hand_params.py` | Parameter seed: names, expressions, units and comments. It matches the MuJoCo model (`sim/trigait.py`). |
+| `hand_params.py` | Parameter seed: names, expressions, units and comments. It matches the MuJoCo model (`sim/extrahand.py`). |
 | `export_fusion_defaults.py` | Writes `fusion/ExtraHandFusion/extrahand_defaults.json` from the seed. |
 | `fusion/ExtraHandFusion/extrahand_geometry.py` | The feature list, written once against a small backend interface. Both Fusion and the preview build from it. |
 | `fusion/ExtraHandFusion/ExtraHandFusion.py` | The Fusion script: user parameters, components, joints, exports and the project save. |

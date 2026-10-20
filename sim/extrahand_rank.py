@@ -9,7 +9,7 @@ settled grasp, for every holding pair (i, j) with relocating finger k:
   J_i  point Jacobian (hand dofs) of finger i at its contact with the object
   n_i  contact normal (object centre -> contact), t_i = n̂ × r_i / |n̂ × r_i| with n̂ the palm
        normal and r_i the contact position relative to the object centre, ρ_i = |n̂ × r_i|
-  S    actuation coupling matrix (trigait.actuation_matrix): one column per motor; the
+  S    actuation coupling matrix (extrahand.actuation_matrix): one column per motor; the
        compliant flexion mode is not a column (passive motion cannot drive steady rotation)
 
 (P) power stroke — PROOFS.md's condition: ∃u  G_ij u = [ρ_i, ρ_j, 0, 0]  (ω = 1, no normal
@@ -26,7 +26,7 @@ settled grasp, for every holding pair (i, j) with relocating finger k:
 Continuous rotation possible  <=>  P and R hold for all three pairs (every gait phase), at every
 tested grasp. Bounded rotation about the palm normal  <=>  P holds for some pair.
 
-Extended candidates (trigait.py) need two generalisations of S, both stated in the table:
+Extended candidates (extrahand.py) need two generalisations of S, both stated in the table:
   A4c  S is phase-dependent: in the phase where k relocates, the ring column moves only the
        engaged holders i, j; finger k's clutch is open and its unloaded swivel is moved by its
        return spring (counted as an available direction: the finger carries no load).
@@ -35,10 +35,10 @@ Extended candidates (trigait.py) need two generalisations of S, both stated in t
        (A = n^T J, no motion into the contact), so a blocked finger's tension goes into its swivel.
   C1   one column: the three H3 columns driven together by the camshaft.
 
-  python trigait_rank.py     -> results_trigait_rank.json, results_trigait_rank.md
+  python extrahand_rank.py     -> results_extrahand_rank.json, results_extrahand_rank.md
 """
 import json, itertools, numpy as np, mujoco
-from trigait import CONFIGS, FINGERS, IDX, R_RATIO, C_H, actuation_matrix, settle_grasp, stiffness, kind_of
+from extrahand import CONFIGS, FINGERS, IDX, R_RATIO, C_H, actuation_matrix, settle_grasp, stiffness, kind_of
 
 TOL = 0.05
 R_TOL = 1e-3
@@ -191,5 +191,5 @@ def table(res):
 
 if __name__ == "__main__":
     res = run()
-    json.dump(res, open("results_trigait_rank.json", "w"), indent=1)
-    md = table(res); open("results_trigait_rank.md", "w").write(md + "\n"); print(md)
+    json.dump(res, open("results_extrahand_rank.json", "w"), indent=1)
+    md = table(res); open("results_extrahand_rank.md", "w").write(md + "\n"); print(md)

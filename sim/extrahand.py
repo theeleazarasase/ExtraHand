@@ -1,5 +1,5 @@
 """
-TriGait hand — parametric MuJoCo model (docs/CORL_PLATFORM_PLAN.md §2).
+extraHand hand — parametric MuJoCo model (docs/CORL_PLATFORM_PLAN.md §2).
 
 Three identical fingers at 120° on a Ø80 mm palm, no thumb. Per finger:
   swivel  (rotation about the palm normal at the finger base, ±40°)
@@ -33,7 +33,7 @@ Extended candidates (proposal designs; same fingers and palm, mechanism changes 
 Frames: the palm body is flipped (palm normal = palm-frame +z = world -z), so the hand hangs
 palm-down. Fingers extend along palm +z; flexion curls the tip toward the palm axis.
 
-  python trigait.py            # writes models/trigait_<cfg>.xml for every config and prints a summary
+  python extrahand.py            # writes models/extrahand_<cfg>.xml for every config and prints a summary
 """
 import os, numpy as np, mujoco
 
@@ -55,22 +55,24 @@ HANG_Z      = 0.40      # world height of the palm face (bench stand, palm down)
 K_PROX, K_DIST = 0.06, 0.20   # N·m/rad elastic return (distal stiffer -> proximal closes first)
 R_RATIO        = 0.65         # distal/proximal tendon moment-arm ratio
 PROX_REST      = -0.3         # proximal spring rest angle (rad, <0 = splayed open). A straight rest pose leaves
-                              # 1 mm to the sphere and a relocating finger drags it back (found by trigait_gaits.py)
+                              # 1 mm to the sphere and a relocating finger drags it back (found by extrahand_gaits.py)
 TAU_MAX        = 0.35         # flexion motor: max proximal joint torque per finger, N·m
 SWIVEL_RANGE   = np.deg2rad(40)
 SWIVEL_KP, SWIVEL_KV, SWIVEL_TAU = 1.5, 0.03, 0.4   # XL330 position servo through the swivel gear
+PROX_LO        = min(0.0, PROX_REST - 0.1)   # proximal joint lower limit (rad)
 PAD_FRICTION   = 1.2          # cast silicone
 LINK_DENSITY   = 700          # PETG at partial infill, kg/m^3
 
 # ── extended candidates ──
 A9_KP, A9_KV, A9_TAU = 1.0, 0.02, 0.4          # A9: per-joint position servos
+A9_PROX_CLOSED, A9_DIST_GAIN = 0.15, 1.3       # A9: joint targets for a full tendon-equivalent command (rad)
 K_SW_DIFF, C_DIFF    = 0.3, 1.0                # A6d: swivel centring spring; tendon moment arm on the swivel (x prox)
 K_SW_RET, SW_RET_REF = 0.15, 0.6               # A4c: swivel return spring and its rest angle (rad)
 CLUTCH_T, RING_SPEED = 0.5, 2.0                # A4c: clutch engages above this tendon command; ring speed limit rad/s
 CLUTCH_TRIP, CLUTCH_LATCH = 0.08, 0.2          # A4c: trips this close to the -40° stop; re-latches only within this of the return rest
 K_SW_H, C_H, H_PRELOAD = 0.15, 1.0, 1.6        # H3/C1: swivel spring, swivel moment arm, preload (rad past the +40° stop)
 CAM_RATE = 2 * np.pi                           # C1: max camshaft speed, rad/s
-CAM_PROFILE = dict(stance=0.7, t0=0.75, t1=1.0, tsw=0.45)   # C1 cam lobe (tuned on H3 by trigait_gaits.py)
+CAM_PROFILE = dict(stance=0.7, t0=0.75, t1=1.0, tsw=0.45)   # C1 cam lobe (tuned on H3 by extrahand_gaits.py)
 
 FINGERS = ("f0", "f1", "f2")
 
@@ -112,7 +114,7 @@ def finger(name, ang_deg, sw_k=0.0, sw_ref=0.0):
         <joint name="{name}_sw" type="hinge" axis="0 0 1" range="{-SWIVEL_RANGE:.4f} {SWIVEL_RANGE:.4f}" damping="0.05" armature="0.002"{f' stiffness="{sw_k}" springref="{sw_ref:.4f}"' if sw_k else ""}/>
         <geom class="link" type="cylinder" pos="0 0 {0.5*PIN_H*MM:.4f}" size="0.009 {0.5*PIN_H*MM:.4f}" rgba=".30 .30 .33 1"/>
         <body name="{name}_prox" pos="0 0 {PIN_H*MM:.4f}">
-          <joint name="{name}_prox" axis="0 -1 0" range="{min(0.0, PROX_REST - 0.1):.3f} 1.6" stiffness="{K_PROX}" springref="{PROX_REST}" damping="0.01" armature="0.0005"/>
+          <joint name="{name}_prox" axis="0 -1 0" range="{PROX_LO:.3f} 1.6" stiffness="{K_PROX}" springref="{PROX_REST}" damping="0.01" armature="0.0005"/>
           <geom class="link" type="capsule" fromto="0 0 0.006 0 0 {(L_PROX-6)*MM:.4f}" size="{LINK_R*MM:.4f}" rgba=".93 .93 .90 1"/>
           <body name="{name}_dist" pos="0 0 {L_PROX*MM:.4f}">
             <joint name="{name}_dist" axis="0 -1 0" range="0 1.6" stiffness="{K_DIST}" damping="0.005" armature="0.0005"/>
@@ -148,9 +150,9 @@ def build(cfg="A6", obj="sphere", obj_r=0.027, obj_m=0.075, friction=1.0, obj_z=
     if kind == "direct":
         for f in FINGERS:
             act.append(f'<position name="a_sw_{f}" joint="{f}_sw" {servo}/>')
-            for j in ("prox", "dist"):
-                act.append(f'<position name="a_{f}_{j}" joint="{f}_{j}" kp="{A9_KP}" kv="{A9_KV}" '
-                           f'forcerange="{-A9_TAU} {A9_TAU}" ctrlrange="0 1.6"/>')
+            for j, lo in (("prox", PROX_LO), ("dist", 0.0)):   # same range as the joint, so the
+                act.append(f'<position name="a_{f}_{j}" joint="{f}_{j}" kp="{A9_KP}" kv="{A9_KV}" '   # finger can open
+                           f'forcerange="{-A9_TAU} {A9_TAU}" ctrlrange="{lo:.3f} 1.6"/>')          # to its spring rest
     elif kind == "differential":
         for f in FINGERS:
             for side, sg in (("a", 1), ("b", -1)):
@@ -184,7 +186,7 @@ def build(cfg="A6", obj="sphere", obj_r=0.027, obj_m=0.075, friction=1.0, obj_z=
     # mark on the object so rotation is visible in renders
     mark = f'<geom type="box" size="{0.6*obj_r:.4f} 0.002 0.002" pos="0 0 {-obj_r:.4f}" contype="0" conaffinity="0" mass="0" rgba=".1 .4 .1 1"/>'
 
-    return f'''<mujoco model="trigait_{cfg}">
+    return f'''<mujoco model="extrahand_{cfg}">
   <compiler angle="radian" autolimits="true"/>
   <option timestep="0.002" integrator="implicitfast" cone="elliptic" impratio="5"/>
   <visual><global offwidth="1280" offheight="960"/><quality shadowsize="4096"/></visual>
@@ -253,8 +255,8 @@ def actuation_matrix(m, cfg):
     Flexion spool -> elastic-return response K^-1 R^T of the joints it pulls (Model O style
     underactuation); the orthogonal flexion mode is compliant, i.e. NOT actuated.
     A9: identity. A6d: K^-1 R^T of each of the two tendons. H3/C1: free-space K^-1 R^T with the
-    swivel off its stop (trigait_rank.py replaces these with contact-constrained columns).
-    A4c: the ring column is phase-dependent (only engaged fingers) and is built in trigait_rank.py."""
+    swivel off its stop (extrahand_rank.py replaces these with contact-constrained columns).
+    A4c: the ring column is phase-dependent (only engaged fingers) and is built in extrahand_rank.py."""
     c, kind = CONFIGS[cfg], kind_of(cfg)
     if kind == "direct": return np.eye(9), HAND_J
     K = np.diag(stiffness(cfg)); cols = []
@@ -280,6 +282,17 @@ def actuation_matrix(m, cfg):
         for f in FINGERS: s[IDX[f"{f}_sw"]] = 1
         cols.append(s / np.linalg.norm(s))
     return np.array(cols).T, HAND_J
+
+
+def direct_targets(flex):
+    """A9 proximal and distal joint targets (rad) equivalent to tendon command flex in [0, 1].
+    flex = 0 opens the proximal joint to the spring rest, as a slack tendon does in A6."""
+    return PROX_REST + (A9_PROX_CLOSED - PROX_REST) * flex, A9_DIST_GAIN * flex
+
+
+def direct_action(prox, dist):
+    """A9 normalised actions for proximal and distal joint targets in rad (inverse of Drive.apply)."""
+    return 2 * (prox - PROX_LO) / (1.6 - PROX_LO) - 1, 2 * dist / 1.6 - 1
 
 
 def cam_tension(phase, stance=0.7, t0=0.75, t1=1.0, tsw=0.45):
@@ -314,7 +327,7 @@ class Drive:
         if k == "direct":
             for i in range(3):
                 a[3*i] = sw[i] / SWIVEL_RANGE
-                a[3*i+1] = 2 * (0.15 * flex / 1.6) - 1; a[3*i+2] = 2 * (1.3 * flex / 1.6) - 1
+                a[3*i+1:3*i+3] = direct_action(*direct_targets(flex))
         elif k == "differential":
             a[:] = 2 * (flex / 2) - 1
         elif k == "cam":
@@ -340,7 +353,8 @@ class Drive:
         if k == "direct":
             for i in range(3):
                 d.ctrl[3*i] = a[3*i] * SWIVEL_RANGE
-                d.ctrl[3*i+1:3*i+3] = 0.5 * (a[3*i+1:3*i+3] + 1) * 1.6
+                d.ctrl[3*i+1] = PROX_LO + 0.5 * (a[3*i+1] + 1) * (1.6 - PROX_LO)
+                d.ctrl[3*i+2] = 0.5 * (a[3*i+2] + 1) * 1.6
         elif k in ("differential", "helix"):
             d.ctrl[:] = 0.5 * (a + 1)
         elif k == "cam":
@@ -378,7 +392,7 @@ def settle_grasp(cfg, flex=0.7, swivel=0.0, offset=(0, 0), hold=0.8, release=1.2
 if __name__ == "__main__":
     os.makedirs("models", exist_ok=True)
     for k, c in CONFIGS.items():
-        path = f"models/trigait_{k}.xml"
+        path = f"models/extrahand_{k}.xml"
         open(path, "w").write(build(k))
         m = mujoco.MjModel.from_xml_path(path)
         hand = sum(m.body_mass[b] for b in range(1, m.nbody) if mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, b) != "obj")

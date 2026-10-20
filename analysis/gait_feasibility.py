@@ -37,7 +37,7 @@ VERDICT_MODEL = "soft pad 3 mm"
 
 LAYOUTS = {
     # name: base angles in deg, digit 0 is the "thumb" where there is one
-    "radial-3 (TriGait)": [0, 120, 240],
+    "radial-3 (extraHand)": [0, 120, 240],
     "opposed-3 (thumb, Model O/Barrett-like)": [0, 150, 210],
     "thumb+3 (Allegro/LEAP-like, 4 digits)": [0, 135, 180, 225],
 }
