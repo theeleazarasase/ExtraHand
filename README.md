@@ -11,6 +11,12 @@ object continuously in-hand, palm down?
 | `docs/` | `research-pipeline.md` (design and research plan) and `extraHand_brief.docx` (2-page brief, 3-week exploration) |
 | `analysis/` | Quasi-static feasibility screen (thumb vs radial, per-cartridge actuation rank) |
 | `cad/` | Parametric Fusion 360 master model + offline preview and checks; see `cad/README.md` |
+| `sim/` | MuJoCo model (10 actuation designs), rank test, gymnasium rotation env, scripted-gait screen; see `sim/README.md` |
 
-The MuJoCo model, rank test, RL environment and gait screen currently live in `hand_ablation/` (trigait*.py) of the
-Underactuated_Hand_MuJoCo project.
+Also in `docs/`: `CORL_PLATFORM_PLAN.md` (the platform plan) and `PROOFS.md` (the theory, incl. the rank-test condition).
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+cd cad && ../.venv/bin/python preview.py     # CAD preview + interference check
+cd ../sim && ../.venv/bin/python trigait_rank.py   # rank test
+```

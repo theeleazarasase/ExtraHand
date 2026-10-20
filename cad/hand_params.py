@@ -8,7 +8,7 @@ Once a design exists, edit values in Fusion (Modify > Change Parameters) and re-
 Hand frame (all mm): origin at the palm-face centre, +z = palm normal (fingers point +z, the mount is at -z),
 so the hand bolts onto the arm's tool flange as is and hangs palm-down when the arm points down.
 Station frame (fingers and drives): origin on a finger's swivel axis at the palm face, +x radially outward,
-+y tangential, +z palm normal. Kinematics match the MuJoCo model hand_ablation/trigait.py
++y tangential, +z palm normal. Kinematics match the MuJoCo model sim/trigait.py
 (BASE_R 35, PIN_H 12, links 45/35, swivel +/-40 deg, tendon moment-arm ratio 0.65).
 
 Values marked VERIFY are taken from memory or estimated and must be checked against the part before printing.

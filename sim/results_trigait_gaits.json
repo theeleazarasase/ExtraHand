@@ -1,0 +1,195 @@
+{
+ "A6": {
+  "motors": 6,
+  "best": {
+   "params": {
+    "T": 0.8,
+    "A": 0.65,
+    "s": 0.6,
+    "Tsw": 0.2,
+    "Tst": 1.0
+   },
+   "dropped": false,
+   "time": 30.0,
+   "rotation": 17.969904712160073,
+   "rate": 0.5989968237386691,
+   "peak": 17.975523090553036
+  },
+  "go": true,
+  "n_gaits": 64,
+  "n_dropped": 18
+ },
+ "A9": {
+  "motors": 9,
+  "best": {
+   "params": {
+    "T": 0.6,
+    "A": 0.5,
+    "s": 0.67,
+    "Tsw": 0.2,
+    "Tst": 0.8
+   },
+   "dropped": false,
+   "time": 30.0,
+   "rotation": 8.434891912923636,
+   "rate": 0.2811630637641212,
+   "peak": 8.434891912923636
+  },
+  "go": false,
+  "n_gaits": 64,
+  "n_dropped": 0
+ },
+ "A6d": {
+  "motors": 6,
+  "best": {
+   "params": {
+    "T": 0.8,
+    "A": 0.65,
+    "s": 0.6,
+    "Tsw": 0.35,
+    "Tst": 1.0
+   },
+   "dropped": false,
+   "time": 30.0,
+   "rotation": 10.716840441695268,
+   "rate": 0.3572280147231756,
+   "peak": 10.722857128117095
+  },
+  "go": true,
+  "n_gaits": 64,
+  "n_dropped": 36
+ },
+ "A4c": {
+  "motors": 4,
+  "best": {
+   "params": {
+    "T": 1.0,
+    "A": 0.5,
+    "s": 0.6,
+    "Tsw": 0.35,
+    "Tst": 1.0
+   },
+   "dropped": false,
+   "time": 30.0,
+   "rotation": 8.201495751805885,
+   "rate": 0.2733831917268628,
+   "peak": 8.296661571202259
+  },
+  "go": false,
+  "n_gaits": 64,
+  "n_dropped": 49
+ },
+ "A4": {
+  "motors": 4,
+  "best": {
+   "params": {
+    "T": 1.5,
+    "A": 0.65,
+    "s": 0.6,
+    "Tsw": 0.2,
+    "Tst": 1.0
+   },
+   "dropped": false,
+   "time": 30.0,
+   "rotation": 1.3204076373524132,
+   "rate": 0.04401358791174711,
+   "peak": 1.3204076373524132
+  },
+  "go": false,
+  "n_gaits": 64,
+  "n_dropped": 15
+ },
+ "A2": {
+  "motors": 2,
+  "best": {
+   "params": {
+    "T": 0.8,
+    "A": 0.5,
+    "s": 0.6,
+    "Tsw": 0.2,
+    "Tst": 0.8
+   },
+   "dropped": false,
+   "time": 30.0,
+   "rotation": 0.07890016476277886,
+   "rate": 0.0026300054920926287,
+   "peak": 0.3037189542812046
+  },
+  "go": false,
+  "n_gaits": 64,
+  "n_dropped": 0
+ },
+ "A3": {
+  "motors": 3,
+  "best": {
+   "params": {
+    "T": 1.0,
+    "s": 0.6,
+    "Tsw": 0.35,
+    "Tst": 1.0
+   },
+   "dropped": false,
+   "time": 30.0,
+   "rotation": 0.16180308977404417,
+   "rate": 0.005393436325801472,
+   "peak": 0.1618233004010616
+  },
+  "go": false,
+  "n_gaits": 48,
+  "n_dropped": 13
+ },
+ "A1": {
+  "motors": 1,
+  "best": {
+   "params": {
+    "T": 0.6,
+    "s": 0.67,
+    "Tsw": 0.2,
+    "Tst": 0.8
+   },
+   "dropped": false,
+   "time": 30.0,
+   "rotation": 0.00834365944594823,
+   "rate": 0.00027812198153160766,
+   "peak": 0.008348462746748626
+  },
+  "go": false,
+  "n_gaits": 48,
+  "n_dropped": 16
+ },
+ "H3": {
+  "motors": 3,
+  "best": {
+   "params": {
+    "T": 0.6,
+    "s": 0.6,
+    "t0": 0.5,
+    "Tsw": 0.5
+   },
+   "dropped": false,
+   "time": 30.0,
+   "rotation": 2.624521486889879,
+   "rate": 0.08748404956299598,
+   "peak": 2.624521486889879
+  },
+  "go": false,
+  "n_gaits": 90,
+  "n_dropped": 0
+ },
+ "C1": {
+  "motors": 1,
+  "best": {
+   "params": {
+    "T": 0.6
+   },
+   "dropped": false,
+   "time": 30.0,
+   "rotation": 2.38535862875884,
+   "rate": 0.07951195429196134,
+   "peak": 2.38535862875884
+  },
+  "go": false,
+  "n_gaits": 6,
+  "n_dropped": 0
+ }
+}

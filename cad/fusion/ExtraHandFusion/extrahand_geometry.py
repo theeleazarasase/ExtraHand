@@ -14,7 +14,7 @@ Backend G provides:
   G.angles                                    finger angles (deg) of the layout being built
 
 Frames (see cad/hand_params.py): hand-frame components (palm, cage, mount) and station-frame components
-(base, prox, dist, drive) that the backend places at each finger angle. Kinematics = hand_ablation/trigait.py.
+(base, prox, dist, drive) that the backend places at each finger angle. Kinematics = sim/trigait.py.
 """
 import math
 
