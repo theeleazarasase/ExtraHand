@@ -70,7 +70,7 @@ holding pairs (i, j); finger k is the one relocating.
 | A3 | 3 | 0.997 / 1.000 (fail) | 0 (fail) | no | **no** |
 | A2 | 2 | 0.000 / 0.270 (symmetric grasps only) | 0 (fail) | yes | **no** |
 | A1 | 1 | 0.999 / 1.000 (fail) | 0 (fail) | no | **no** |
-| A9 | 9 | 0.000 / 0.000 (pass) | 0.205 (pass) | yes | **yes** |
+| A9 | 9 | 0.000 / 0.000 (pass) | 0.190 (pass) | yes | **yes** |
 | A6d | 6 | 0.000 / 0.000 (pass) | 0.039 (pass) | yes | **yes** |
 | A4c (phase-dependent S) | 4 | 0.000 / 0.352 (symmetric grasps only) | 0.146 (pass) | yes | **symmetric grasps only** |
 | H3 (contact-constrained S) | 3 | 0.000 / 0.000 (pass) | 0 (fail) | yes | **no** (needs sliding) |
@@ -92,31 +92,47 @@ What this says:
 - **A6** passes both conditions at every grasp tested.
 - **Not modelled:** contacts are assumed to stick. Rolling and sliding gaits are outside the test.
 
-**Scripted-gait screen** (`extrahand_gaits.py`). Every design runs a 3-phase finger gait for 30 s, and
-the screen keeps the best of 48–90 gait settings. Go means ≥ 0.3 rad/s with no drop.
+**Scripted-gait screen** (`extrahand_gaits.py`). Every design runs a 3-phase finger gait for 30 s.
+The screen keeps the best of 48–128 gait settings, including the mirror-image gait (swivel sweep and
+wave order both flipped) wherever the mechanism allows it. The hand is mirror-symmetric, so the sign of
+the rate is only the direction; designs are ranked by |rate|. Go means |rate| ≥ 0.3 rad/s with no drop.
+"Swing contact" is the share of swing time a finger still presses on the object (> 0.05 N).
 
 ![gait screen](extrahand_gaits.png)
 
-| Design | Motors | Best rate (rad/s) | Rotation in 30 s (rad) | Gait settings that dropped | Go |
-|---|---|---|---|---|---|
-| A6 | 6 | +0.599 | +17.97 | 18/64 | **GO** |
-| A6d | 6 | +0.357 | +10.72 | 36/64 | **GO** |
-| A9 | 9 | +0.281 | +8.43 | 0/64 | no-go (gait-limited) |
-| A4c | 4 | +0.273 | +8.20 | 49/64 | no-go (continuous; just under the threshold) |
-| H3 | 3 | +0.087 | +2.62 | 0/90 | no-go (continuous, slow) |
-| C1 | 1 | +0.080 | +2.39 | 0/6 | no-go (continuous, slow) |
-| A4 | 4 | +0.044 | +1.32 | 15/64 | no-go (slip creep) |
-| A3 / A2 / A1 | 3 / 2 / 1 | ≤ 0.005 | ≤ 0.16 | — | no-go |
+| Design | Motors | Best rate (rad/s) | Rotation in 30 s (rad) | Swing contact | Gait settings that dropped | Go |
+|---|---|---|---|---|---|---|
+| A9 | 9 | −1.396 | −41.9 | 53% | 0/128 | **GO** |
+| A6 | 6 | −0.605 | −18.2 | 100% | 37/128 | **GO** |
+| A6d | 6 | +0.357 | +10.7 | 98% | 74/128 | **GO** |
+| A3 | 3 | +0.356 | +10.7 | 61% | 25/96 | **GO** (beats the rank test; see below) |
+| A4c | 4 | +0.273 | +8.20 | 99% | 49/64 | no-go (continuous; just under the threshold) |
+| H3 | 3 | +0.087 | +2.62 | 100% | 0/90 | no-go (continuous, slow) |
+| C1 | 1 | +0.080 | +2.39 | 100% | 0/6 | no-go (continuous, slow) |
+| A4 | 4 | +0.044 | +1.32 | 89% | 32/128 | no-go (slip creep) |
+| A2 / A1 | 2 / 1 | ≤ 0.007 | ≤ 0.21 | — | — | no-go |
 
 **Reading:**
-- **Fixed cartridges.** They match the rank test: A6 rotates continuously, A4 only creeps by slip,
-  and A3, A2 and A1 stay flat.
-- **Mechanism designs.** They rotate continuously, never reversing, below the fixed-coupling bound of
-  6 motors. A4c (4 motors) reaches 0.27 rad/s, and H3 and C1 (3 motors and 1 motor) reach 0.08–0.09 rad/s.
-  They get there by breaking the test's assumptions: phase-dependent coupling for A4c, and sliding
-  relocation for H3 and C1.
-- **A9.** Its 0.28 rad/s reflects a hand-written gait for position-controlled joints, not its
-  actuation; a learned policy should settle it.
+- **A9 was gait-limited, not actuation-limited.** Before 2026-10-20 its proximal servos could only
+  command 0 to 1.6 rad, so its fingers could never open to the 17° spring rest that A6's slack tendon
+  reaches. The swing finger could not lift off, and it dragged the object back (the same failure the
+  open rest pose fixed for A6). With the actuator range matching the joint range, and a slack command
+  mapped to the spring rest (`direct_targets`), A9 reaches 1.40 rad/s, 2.3× A6. It is the only design
+  whose swing finger actually leaves the object for about half the swing.
+- **A6 does not lift its swing finger.** The finger stays on the object through 100% of the swing, at
+  about the same normal force as the holders. Its rotation is a sliding ratchet: two fingers sweeping
+  one way slowly beat one finger sweeping back fast. This is outside the rank test's sticking-contact
+  assumption, and hardware friction will decide whether it transfers.
+- **A3 rotates continuously with the swivels locked**, using a flexion-only travelling wave in the
+  mirrored order. Quaternion yaw confirms it: +9.1 rad in 30 s. The object drifts 13 mm off-centre on
+  average, but A6 and A9 drift 8–12 mm too. This contradicts the rank test's "no" for A3, so either
+  the test's sticking assumption is too strong (the gait rolls or slides the object) or the contact
+  model is too forgiving. Check it with contact-parameter sweeps (`impratio`, `solref`, friction)
+  before it goes in a paper.
+- **Other fixed cartridges** match the rank test: A4 only creeps by slip, and A2 and A1 stay flat.
+- **Mechanism designs.** A4c (4 motors) reaches 0.27 rad/s, and H3 and C1 (3 motors and 1 motor)
+  reach 0.08–0.09 rad/s. They get there by breaking the test's assumptions: phase-dependent coupling
+  for A4c, and sliding relocation for H3 and C1.
 
 ![candidates mid-gait](extrahand_candidates.png)
 
