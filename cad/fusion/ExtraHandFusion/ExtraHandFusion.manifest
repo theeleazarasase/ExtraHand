@@ -1,0 +1,8 @@
+{
+  "autodeskProduct": "Fusion",
+  "type": "script",
+  "author": "extraHand",
+  "description": {"": "Builds extraHand (12-station palm, 3 underactuated fingers, A6 cartridge, ISO mount) as a parametric Fusion design and exports params.json + STL + STEP."},
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}

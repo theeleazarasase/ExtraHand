@@ -1,0 +1,317 @@
+{
+ "tag": "extrahand",
+ "finger_angles_deg": [
+  90.0,
+  210.0,
+  330.0
+ ],
+ "cartridge": "A6",
+ "parameters": [
+  {
+   "name": "PALM_D",
+   "expression": "86 mm",
+   "unit": "mm",
+   "comment": "palm diameter (plan said 80: with swivel axes at r = 35 the gear hubs and fingers need 86)"
+  },
+  {
+   "name": "BASE_R",
+   "expression": "35 mm",
+   "unit": "mm",
+   "comment": "swivel-axis radius (station ring); 35 leaves 1 mm between straight fingers and a 54 mm ball"
+  },
+  {
+   "name": "N_STATIONS",
+   "expression": "12",
+   "unit": "",
+   "comment": "indexed finger stations on the ring (every 30 deg): radial 90/210/330 or opposed layouts"
+  },
+  {
+   "name": "PLATE_T",
+   "expression": "6 mm",
+   "unit": "mm",
+   "comment": "palm face plate; holds the swivel bearings"
+  },
+  {
+   "name": "SHELL_T",
+   "expression": "2.5 mm",
+   "unit": "mm",
+   "comment": "palm housing wall"
+  },
+  {
+   "name": "CLEAR",
+   "expression": "0.3 mm",
+   "unit": "mm",
+   "comment": "printed running / fit clearance"
+  },
+  {
+   "name": "PIN_H",
+   "expression": "12 mm",
+   "unit": "mm",
+   "comment": "flexion pin above the palm face"
+  },
+  {
+   "name": "L_PROX",
+   "expression": "45 mm",
+   "unit": "mm",
+   "comment": "proximal link, pin to pin"
+  },
+  {
+   "name": "L_DIST",
+   "expression": "35 mm",
+   "unit": "mm",
+   "comment": "distal link, pin to tip"
+  },
+  {
+   "name": "LINK_W",
+   "expression": "14 mm",
+   "unit": "mm",
+   "comment": "link width along the pin"
+  },
+  {
+   "name": "LINK_T",
+   "expression": "14 mm",
+   "unit": "mm",
+   "comment": "link thickness incl. pad (MuJoCo capsule Ø14)"
+  },
+  {
+   "name": "PAD_T",
+   "expression": "2 mm",
+   "unit": "mm",
+   "comment": "cast silicone pad on the palmar (-x) face"
+  },
+  {
+   "name": "TONGUE_W",
+   "expression": "6 mm",
+   "unit": "mm",
+   "comment": "knuckle tongue width (between clevis forks)"
+  },
+  {
+   "name": "FORK_EXT",
+   "expression": "7 mm",
+   "unit": "mm",
+   "comment": "clevis fork reach past a pin"
+  },
+  {
+   "name": "PIN_D",
+   "expression": "3 mm",
+   "unit": "mm",
+   "comment": "joint pin: 3 x 16 mm dowel (arm BOM)"
+  },
+  {
+   "name": "TENDON_D",
+   "expression": "1.5 mm",
+   "unit": "mm",
+   "comment": "tendon channel for 0.5 mm braided PE"
+  },
+  {
+   "name": "ARM_PROX",
+   "expression": "4 mm",
+   "unit": "mm",
+   "comment": "tendon moment arm at the proximal pin (palmar offset)"
+  },
+  {
+   "name": "R_RATIO",
+   "expression": "0.65",
+   "unit": "",
+   "comment": "distal / proximal tendon moment-arm ratio (same as the sim)"
+  },
+  {
+   "name": "ARM_DIST",
+   "expression": "ARM_PROX * R_RATIO",
+   "unit": "mm",
+   "comment": "tendon moment arm at the distal pin"
+  },
+  {
+   "name": "SHAFT_D",
+   "expression": "5 mm",
+   "unit": "mm",
+   "comment": "swivel shaft (hollow, tendon inside)"
+  },
+  {
+   "name": "BRG_OD",
+   "expression": "10 mm",
+   "unit": "mm",
+   "comment": "MR105ZZ bearing 5x10x4 (VERIFY stock)"
+  },
+  {
+   "name": "BRG_W",
+   "expression": "4 mm",
+   "unit": "mm",
+   "comment": "bearing width"
+  },
+  {
+   "name": "GEAR_MOD",
+   "expression": "0.5 mm",
+   "unit": "mm",
+   "comment": "spur gear module"
+  },
+  {
+   "name": "GEAR_Z",
+   "expression": "30",
+   "unit": "",
+   "comment": "teeth, finger gear and servo pinion (1:1)"
+  },
+  {
+   "name": "GEAR_W",
+   "expression": "4 mm",
+   "unit": "mm",
+   "comment": "gear face width"
+  },
+  {
+   "name": "SECTOR_DEG",
+   "expression": "70 deg",
+   "unit": "deg",
+   "comment": "finger gear is a sector, teeth +/- this about the inward direction (swivel 40 + mesh)"
+  },
+  {
+   "name": "HUB_D",
+   "expression": "9 mm",
+   "unit": "mm",
+   "comment": "finger gear hub"
+  },
+  {
+   "name": "GEAR_L",
+   "expression": "6 mm",
+   "unit": "mm",
+   "comment": "gear layer under the palm plate"
+  },
+  {
+   "name": "SERVO_W",
+   "expression": "20 mm",
+   "unit": "mm",
+   "comment": "XL330 width (radial in the bay)"
+  },
+  {
+   "name": "SERVO_D",
+   "expression": "26 mm",
+   "unit": "mm",
+   "comment": "XL330 depth (tangential in the bay)"
+  },
+  {
+   "name": "SERVO_H",
+   "expression": "34 mm",
+   "unit": "mm",
+   "comment": "XL330 height (along the horn axis)"
+  },
+  {
+   "name": "HORN_END",
+   "expression": "10 mm",
+   "unit": "mm",
+   "comment": "horn axis to the near end of the body, along D (VERIFY against the Robotis drawing)"
+  },
+  {
+   "name": "SPOOL_D",
+   "expression": "10 mm",
+   "unit": "mm",
+   "comment": "tendon spool on the flexion servo horn"
+  },
+  {
+   "name": "SPOOL_W",
+   "expression": "8 mm",
+   "unit": "mm",
+   "comment": "spool height"
+  },
+  {
+   "name": "SPOOL_L",
+   "expression": "14 mm",
+   "unit": "mm",
+   "comment": "spool layer between the two servo tiers"
+  },
+  {
+   "name": "IDLER_D",
+   "expression": "6 mm",
+   "unit": "mm",
+   "comment": "idler that turns the tendon from vertical to horizontal"
+  },
+  {
+   "name": "FLOOR_T",
+   "expression": "4 mm",
+   "unit": "mm",
+   "comment": "cartridge floor"
+  },
+  {
+   "name": "MOUNT_D",
+   "expression": "63 mm",
+   "unit": "mm",
+   "comment": "mount plate Ø (= arm flange)"
+  },
+  {
+   "name": "MOUNT_T",
+   "expression": "8 mm",
+   "unit": "mm",
+   "comment": "mount plate thickness"
+  },
+  {
+   "name": "MOUNT_PCD",
+   "expression": "50 mm",
+   "unit": "mm",
+   "comment": "M6 bolt circle"
+  },
+  {
+   "name": "SPIGOT_D",
+   "expression": "31.5 mm",
+   "unit": "mm",
+   "comment": "centring spigot into the flange recess (minus fit clearance in CAD)"
+  },
+  {
+   "name": "SPIGOT_H",
+   "expression": "5 mm",
+   "unit": "mm",
+   "comment": "spigot height (flange recess is 6 mm)"
+  },
+  {
+   "name": "SWIVEL_RANGE",
+   "expression": "40 deg",
+   "unit": "deg",
+   "comment": "swivel +/-"
+  },
+  {
+   "name": "PROX_MIN",
+   "expression": "-23 deg",
+   "unit": "deg",
+   "comment": "proximal opens past straight (spring rest -17 deg)"
+  },
+  {
+   "name": "FLEX_MAX",
+   "expression": "92 deg",
+   "unit": "deg",
+   "comment": "proximal / distal flexion limit"
+  },
+  {
+   "name": "Z_S_TOP",
+   "expression": "-(PLATE_T + GEAR_L)",
+   "unit": "mm",
+   "comment": "swivel-servo horn face (tier S top)"
+  },
+  {
+   "name": "Z_S_BOT",
+   "expression": "Z_S_TOP - SERVO_H",
+   "unit": "mm",
+   "comment": "tier S bottom"
+  },
+  {
+   "name": "Z_P_TOP",
+   "expression": "Z_S_BOT - SPOOL_L",
+   "unit": "mm",
+   "comment": "flexion-servo horn face (tier P top)"
+  },
+  {
+   "name": "Z_P_BOT",
+   "expression": "Z_P_TOP - SERVO_H",
+   "unit": "mm",
+   "comment": "tier P bottom"
+  },
+  {
+   "name": "Z_FLOOR",
+   "expression": "Z_P_BOT - FLOOR_T",
+   "unit": "mm",
+   "comment": "underside of the cartridge floor"
+  },
+  {
+   "name": "R_HORN",
+   "expression": "BASE_R - GEAR_MOD * GEAR_Z",
+   "unit": "mm",
+   "comment": "servo horn radius (gear centre distance)"
+  }
+ ]
+}
