@@ -1,6 +1,7 @@
 """
 Scripted-gait screen: can each design rotate the sphere continuously about the palm normal, palm
-down, with a hand-written gait (no learning)?  Go / no-go: >= 0.3 rad/s average over 30 s, no drop.
+down, with a hand-written gait (no learning)?  Go / no-go: |twist| >= 0.3 rad/s average over 30 s about
+the palm normal, no drop, and the object's axis kept within 20° of the palm normal (95th percentile).
 
 Every gait is a 3-phase cycle (fingers 120° apart in phase). Per finger, phase x in [0, 1):
   stance (x < s):  tendon at Tst (grip); swivel sweeps +A -> -A (turns the object +)
@@ -15,8 +16,9 @@ How each design realises that:
   C1          one camshaft speed; the lobe shape is extrahand.CAM_PROFILE (set from the best H3 gait)
 A small grid over period T, amplitude A, swing tension Tsw and stance fraction s is searched per
 design, plus the mirror-image gait (swivel sweep and wave order both flipped) where the mechanism
-allows it. The hand is mirror-symmetric, so the direction of rotation is a free choice: the best
-non-dropping gait by |rate| is reported. "Swing contact" is the share of swing time a finger still
+allows it. The hand is mirror-symmetric, so the direction of rotation is a free choice: the fastest
+gait by |twist rate| among those that keep the axis steady is reported, then re-run from 4 more
+starting offsets. "Swing contact" is the share of swing time a finger still
 presses on the object (> 0.05 N): near 100% means the gait slides the swing finger back instead of
 lifting it.
 
@@ -31,6 +33,8 @@ from extrahand import (SWIVEL_RANGE, K_SW_DIFF, C_DIFF, TAU_MAX, RING_SPEED, CAM
 from extrahand_env import ExtraHandRotateEnv
 
 SECONDS, GO_RATE = 30.0, 0.3
+MAX_TILT = 20.0          # deg, 95th-percentile tilt of the object axis allowed for Go
+ROBUST_SEEDS = (1, 2, 3, 4)
 
 
 def tension(x, s, Tst, Tsw):
@@ -98,26 +102,36 @@ def finger_forces(env):
     return F
 
 
-def run(cfg, p, env):
-    env.reset(seed=0); act = gait(cfg, env, p); steps = int(SECONDS / env.dt); trace = []
+def run(cfg, p, env, seed=0):
+    env.reset(seed=seed); act = gait(cfg, env, p); steps = int(SECONDS / env.dt); trace, tilt, drift = [], [], []
     s, T, mir, swing = p.get("s", 0.67), p["T"], p.get("mirror", 1), []
     for k in range(steps):
         t = k * env.dt
-        _, _, term, _, info = env.step(act(t)); trace.append(info["rotation"])
+        _, _, term, _, info = env.step(act(t))
+        trace.append(info["twist"]); tilt.append(info["tilt"]); drift.append(info["drift"])
         F = finger_forces(env)
         swing += [F[i] > 0.05 for i in range(3) if ((t / T) + mir * i / 3) % 1.0 >= s]
         if term: break
     t = (k + 1) * env.dt
-    return dict(params=p, dropped=bool(info["dropped"]), time=t, rotation=float(info["rotation"]),
-                rate=float(info["rotation"] / t), peak=float(np.max(np.abs(trace))),
-                swing_contact=float(np.mean(swing)) if swing else float("nan"), trace=trace)
+    r = dict(params=p, seed=seed, dropped=bool(info["dropped"]), time=t, twist=float(info["twist"]),
+             rate=float(info["twist"] / t), omega_rate=float(info["rotation"] / t), peak=float(np.max(np.abs(trace))),
+             tilt_med=float(np.median(tilt)), tilt95=float(np.percentile(tilt, 95)),
+             drift_mean=float(np.mean(drift)), swing_contact=float(np.mean(swing)) if swing else float("nan"), trace=trace)
+    r["go"] = bool(not r["dropped"] and abs(r["rate"]) >= GO_RATE and r["tilt95"] <= MAX_TILT)
+    return r
 
 
 def screen(cfg):
+    """Best gait: fastest |twist rate| among gaits that keep the axis (tilt95 <= MAX_TILT) without a
+    drop; if none does, the fastest non-dropping gait (reported as no-go). The best gait is then
+    re-run from ROBUST_SEEDS more starting offsets."""
     env = ExtraHandRotateEnv(cfg, max_steps=10**6); res = [run(cfg, p, env) for p in grid(cfg)]
     ok = [r for r in res if not r["dropped"]]
-    best = max(ok, key=lambda r: abs(r["rate"])) if ok else max(res, key=lambda r: r["time"])
-    return best, res
+    steady = [r for r in ok if r["tilt95"] <= MAX_TILT]
+    pool = steady or ok
+    best = max(pool, key=lambda r: abs(r["rate"])) if pool else max(res, key=lambda r: r["time"])
+    rerun = [run(cfg, best["params"], env, seed) for seed in ROBUST_SEEDS]
+    return best, res, rerun
 
 
 if __name__ == "__main__":
@@ -127,30 +141,41 @@ if __name__ == "__main__":
         if cfg == "C1":   # the camshaft lobe is the best H3 tension profile
             h = out["H3"]["best"]["params"]
             extrahand.CAM_PROFILE.update(stance=h["s"], t0=h["t0"], tsw=h["Tsw"])
-        best, allr = screen(cfg)
-        go = bool((not best["dropped"]) and abs(best["rate"]) >= GO_RATE)
-        out[cfg] = dict(motors=CONFIGS[cfg]["motors"], best=best, go=go, n_gaits=len(allr),
-                        n_dropped=sum(r["dropped"] for r in allr))
-        print(f"{cfg:4} best {best['rate']:+.3f} rad/s  rot {best['rotation']:+6.2f} rad  peak {best['peak']:.2f}  "
-              f"{'DROP at %.1fs' % best['time'] if best['dropped'] else 'no drop'}  "
-              f"swing contact {best['swing_contact']:.0%}  ({out[cfg]['n_dropped']}/{len(allr)} gaits dropped)  -> {'GO' if go else 'no-go'}  {best['params']}")
+        best, allr, rerun = screen(cfg)
+        fast = max([r for r in allr if not r["dropped"]] or allr, key=lambda r: abs(r["rate"]))
+        out[cfg] = dict(motors=CONFIGS[cfg]["motors"], best=best, go=best["go"], n_gaits=len(allr),
+                        n_dropped=sum(r["dropped"] for r in allr), n_steady=sum(r["tilt95"] <= MAX_TILT and not r["dropped"] for r in allr),
+                        robust=sum(r["go"] for r in [best] + rerun), n_robust=1 + len(ROBUST_SEEDS),
+                        robust_rates=[r["rate"] for r in rerun],
+                        fastest_any_tilt=dict(rate=fast["rate"], tilt95=fast["tilt95"], params=fast["params"]))
+        print(f"{cfg:4} best {best['rate']:+.3f} rad/s (omega {best['omega_rate']:+.3f})  tilt med/95 {best['tilt_med']:.0f}/{best['tilt95']:.0f} deg  "
+              f"drift {1000*best['drift_mean']:.0f} mm  {'DROP at %.1fs' % best['time'] if best['dropped'] else 'no drop'}  "
+              f"swing contact {best['swing_contact']:.0%}  steady {out[cfg]['n_steady']}/{len(allr)}  robust {out[cfg]['robust']}/{out[cfg]['n_robust']}  "
+              f"-> {'GO' if best['go'] else 'no-go'}  {best['params']}  | fastest any tilt {fast['rate']:+.3f} @ tilt95 {fast['tilt95']:.0f}")
     print(f"screen took {time.time() - t0:.0f} s")
 
-    L = ["| Design | Motors | Best gait: mean rate (rad/s) | Net rotation in 30 s (rad) | Dropped? | Swing contact | Gaits that dropped | **Go (≥ 0.3 rad/s, 30 s, no drop)** | Best gait parameters |",
-         "|---|---|---|---|---|---|---|---|---|"]
+    L = ["| Design | Motors | Twist rate (rad/s) | ω·n rate (rad/s) | Tilt median / 95th (deg) | Centre drift (mm) | Swing contact | Steady gaits | Holds on 5 starts | **Go** | Fastest gait at any tilt | Best gait parameters |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for cfg, r in out.items():
-        b = r["best"]; pp = ", ".join(f"{k}={v}" for k, v in b["params"].items())
-        L.append(f"| {cfg} | {r['motors']} | {b['rate']:+.3f} | {b['rotation']:+.2f} | "
-                 f"{'at %.1f s' % b['time'] if b['dropped'] else 'no'} | {b['swing_contact']:.0%} | {r['n_dropped']}/{r['n_gaits']} | **{'GO' if r['go'] else 'no-go'}** | {pp} |")
+        b, f = r["best"], r["fastest_any_tilt"]; pp = ", ".join(f"{k}={v}" for k, v in b["params"].items())
+        L.append(f"| {cfg} | {r['motors']} | {b['rate']:+.3f} | {b['omega_rate']:+.3f} | {b['tilt_med']:.0f} / {b['tilt95']:.0f} | "
+                 f"{1000*b['drift_mean']:.0f} | {b['swing_contact']:.0%} | {r['n_steady']}/{r['n_gaits']} | {r['robust']}/{r['n_robust']} | "
+                 f"**{'GO' if r['go'] else 'no-go'}**{' (drop at %.1f s)' % b['time'] if b['dropped'] else ''} | {f['rate']:+.3f} @ {f['tilt95']:.0f}° | {pp} |")
+    L += ["", f"Go: |twist rate| ≥ {GO_RATE} rad/s over {SECONDS:.0f} s, no drop, 95th-percentile tilt ≤ {MAX_TILT:.0f}°. "
+          "Twist is the rotation about the palm normal from the swing-twist split of the orientation change; "
+          "ω·n is the old metric (integral of ω·n_palm), which also counts tumbling. Steady gaits: gaits in the grid "
+          f"with no drop and tilt95 ≤ {MAX_TILT:.0f}°. Holds on 5 starts: the best gait re-run from {len(ROBUST_SEEDS)} more "
+          "random start offsets, counting runs that still meet Go."]
     open("results_extrahand_gaits.md", "w").write("\n".join(L) + "\n")
     json.dump({k: dict(v, best={kk: vv for kk, vv in v["best"].items() if kk != "trace"}) for k, v in out.items()},
               open("results_extrahand_gaits.json", "w"), indent=1)
 
     fig, ax = plt.subplots(figsize=(9, 5), dpi=110)
     for cfg, r in out.items():
-        tr = r["best"]["trace"]; ax.plot(np.arange(1, len(tr) + 1) * 0.05, tr, lw=2 if r["go"] else 1.2,
-                                         ls="-" if r["go"] else "--", label=f"{cfg} ({r['motors']} motor{'s' * (r['motors'] > 1)})")
+        tr = np.array(r["best"]["trace"]); sg = np.sign(r["best"]["rate"]) or 1
+        ax.plot(np.arange(1, len(tr) + 1) * 0.05, sg * tr, lw=2 if r["go"] else 1.2,
+                ls="-" if r["go"] else "--", label=f"{cfg} ({r['motors']} motor{'s' * (r['motors'] > 1)})")
     ax.axhline(0, color="k", lw=0.6); ax.plot([0, SECONDS], [0, GO_RATE * SECONDS], color="grey", lw=0.8, ls=":", label="go threshold 0.3 rad/s")
-    ax.set_xlabel("time (s)"); ax.set_ylabel("object rotation about palm normal (rad)")
-    ax.set_title("Scripted-gait screen, palm-down 54 mm sphere (best gait per design)")
+    ax.set_xlabel("time (s)"); ax.set_ylabel("twist about palm normal, in the gait's direction (rad)")
+    ax.set_title(f"Scripted-gait screen, palm-down 54 mm sphere (best steady gait per design, tilt95 ≤ {MAX_TILT:.0f}°)")
     ax.legend(fontsize=8, ncol=2); plt.tight_layout(); plt.savefig("extrahand_gaits.png"); print("wrote extrahand_gaits.png")

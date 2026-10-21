@@ -139,7 +139,7 @@ the rate is only the direction; designs are ranked by |rate|. Go means |rate| �
 **Environment** (`extrahand_env.py`).
 - **Action:** one value in [-1, 1] per motor. These are absolute targets: tendon command (a+1)/2, swivel a·40°.
 - **Observation:** hand qpos and qvel, the previous action, and the object's position, quaternion and
-  angular velocity (privileged), plus the 3 fingertip touch sensors.
+  angular velocity (privileged), plus 6 touch sensors (distal and proximal link of each finger).
 - **Control rate:** 20 Hz, with 25 physics substeps of 2 ms each.
 - **Reward:** clip(ω·n_palm, ±1 rad/s), minus 10 on a drop. A drop means the object moved more than 3 cm
   from its grasped position, and it ends the episode.

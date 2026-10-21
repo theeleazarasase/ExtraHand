@@ -10,13 +10,20 @@ Action  one value per motor in [-1, 1], absolute targets, mapped by extrahand.Dr
         (clutches engage while a tendon command > 0.5); H3: 3 tendons; C1: one camshaft speed.
 Obs     hand qpos (9), hand qvel (9, x0.1), previous action (nu), object position relative to
         the start of the episode (3, x10), object quaternion (4), object angular velocity (3),
-        fingertip touch (3, x0.2). Privileged object state is included for sim training; drop it
+        touch on each distal then each proximal link (6, x0.2). Privileged object state is included for sim training; drop it
         (keep proprioception + history) for a HORA-style deployable policy.
 Reward  clip(ω · n_palm, ±w_clip)  -  drop_penalty on the step the object is dropped.
         ω = object angular velocity (world), n_palm = palm normal (world -z: positive = counter-
         clockwise seen looking along the palm normal, i.e. from above).
 Episode ends when the object moves > drop_dist from its grasped position (terminated) or after
-max_steps (truncated). Every episode starts from a settled palm-down grasp (tendons at 0.7,
+max_steps (truncated). With max_tilt_deg set, it also ends (terminated, info["tilted"]) when the
+object's axis tips more than that from the palm normal.
+Info    rotation: integral of ω·n_palm (counts tumbling too); twist: rotation about the palm normal
+        from the swing-twist split of the object's orientation change (rad, unwrapped); tilt: angle
+        (deg) between the object's start axis along the palm normal and that axis now; drift:
+        distance (m) of the object centre from its grasped position. A controlled rotation has
+        twist close to rotation and a small tilt.
+Every episode starts from a settled palm-down grasp (tendons at 0.7,
 swivels at 0) with a small random object offset.
 """
 import numpy as np, mujoco, gymnasium as gym
@@ -32,7 +39,7 @@ class ExtraHandRotateEnv(gym.Env):
 
     def __init__(self, cfg="A6", obj="sphere", obj_r=0.027, obj_m=0.075, friction=1.0,
                  control_hz=20, max_steps=400, drop_penalty=10.0, w_clip=1.0, drop_dist=0.03,
-                 render_mode=None):
+                 max_tilt_deg=None, render_mode=None):
         self.cfg, self.render_mode = cfg, render_mode
         self.m = mujoco.MjModel.from_xml_string(build(cfg, obj, obj_r, obj_m, friction))
         self.d = mujoco.MjData(self.m)
@@ -40,12 +47,14 @@ class ExtraHandRotateEnv(gym.Env):
         self.substeps = int(round(1.0 / (control_hz * self.m.opt.timestep)))
         self.dt = self.substeps * self.m.opt.timestep
         self.max_steps, self.drop_penalty, self.w_clip, self.drop_dist = max_steps, drop_penalty, w_clip, drop_dist
+        self.max_tilt = max_tilt_deg
         jid = mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_JOINT, "obj_free")
         self.oq, self.ov = self.m.jnt_qposadr[jid], self.m.jnt_dofadr[jid]
         self.obj = mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_BODY, "obj")
-        self.touch = [mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_SENSOR, f"touch_f{i}") for i in range(3)]
+        self.touch = [self.m.sensor_adr[mujoco.mj_name2id(self.m, mujoco.mjtObj.mjOBJ_SENSOR, n)]   # sensordata
+                      for n in [f"touch_f{i}" for i in range(3)] + [f"touch_f{i}_prox" for i in range(3)]]   # addresses
         self.action_space = spaces.Box(-1, 1, (self.nu,), np.float32)
-        nobs = 9 + 9 + self.nu + 3 + 4 + 3 + 3
+        nobs = 9 + 9 + self.nu + 3 + 4 + 3 + 6
         self.observation_space = spaces.Box(-np.inf, np.inf, (nobs,), np.float32)
         self.a_grasp = self.drive.grasp_action(GRASP_FLEX)
         self._settle()
@@ -71,6 +80,15 @@ class ExtraHandRotateEnv(gym.Env):
         v = np.zeros(6); mujoco.mj_objectVelocity(self.m, self.d, mujoco.mjtObj.mjOBJ_BODY, self.obj, v, 0)
         return v[:3]                                     # world-frame angular velocity
 
+    def _twist_tilt(self):
+        """(twist about the palm normal in rad, wrapped; tilt in deg) since reset."""
+        q0inv, q = np.zeros(4), np.zeros(4)
+        mujoco.mju_negQuat(q0inv, self.q0); mujoco.mju_mulQuat(q, self.d.xquat[self.obj], q0inv)   # world-frame change
+        twist = 2 * np.arctan2(q[1:] @ PALM_N, q[0])
+        R = np.zeros(9); mujoco.mju_quat2Mat(R, q)
+        tilt = np.degrees(np.arccos(np.clip(PALM_N @ R.reshape(3, 3) @ PALM_N, -1, 1)))
+        return twist, tilt
+
     def _obs(self):
         d = self.d
         return np.concatenate([d.qpos[:9], 0.1 * d.qvel[:9], self.prev_a,
@@ -86,6 +104,7 @@ class ExtraHandRotateEnv(gym.Env):
         self.p0 = self.d.xpos[self.obj].copy()
         self.prev_a = self.a_grasp.copy(); self._apply(self.prev_a)
         self.t, self.rot = 0, 0.0
+        self.q0 = self.d.xquat[self.obj].copy(); self.twist, self._tw_prev = 0.0, 0.0
         return self._obs(), {}
 
     def step(self, action):
@@ -97,10 +116,16 @@ class ExtraHandRotateEnv(gym.Env):
         w /= self.substeps
         self.prev_a, self.t = np.clip(a, -1, 1), self.t + 1
         self.rot += w * self.dt
-        dropped = bool(np.linalg.norm(self.d.xpos[self.obj] - self.p0) > self.drop_dist)
+        drift = float(np.linalg.norm(self.d.xpos[self.obj] - self.p0))
+        dropped = drift > self.drop_dist
+        tw, tilt = self._twist_tilt()
+        self.twist += (tw - self._tw_prev + np.pi) % (2 * np.pi) - np.pi; self._tw_prev = tw
+        tilted = self.max_tilt is not None and tilt > self.max_tilt
         r = float(np.clip(w, -self.w_clip, self.w_clip)) - (self.drop_penalty if dropped else 0.0)
-        info = dict(omega=w, rotation=self.rot, dropped=dropped)
-        return self._obs(), r, dropped, (self.t >= self.max_steps) and not dropped, info
+        info = dict(omega=w, rotation=self.rot, twist=self.twist, tilt=tilt, drift=drift,
+                    dropped=dropped, tilted=tilted)
+        done = dropped or tilted
+        return self._obs(), r, done, (self.t >= self.max_steps) and not done, info
 
     def render(self):
         if self._renderer is None:

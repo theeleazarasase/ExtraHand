@@ -116,11 +116,13 @@ def finger(name, ang_deg, sw_k=0.0, sw_ref=0.0):
         <body name="{name}_prox" pos="0 0 {PIN_H*MM:.4f}">
           <joint name="{name}_prox" axis="0 -1 0" range="{PROX_LO:.3f} 1.6" stiffness="{K_PROX}" springref="{PROX_REST}" damping="0.01" armature="0.0005"/>
           <geom class="link" type="capsule" fromto="0 0 0.006 0 0 {(L_PROX-6)*MM:.4f}" size="{LINK_R*MM:.4f}" rgba=".93 .93 .90 1"/>
+          <site name="{name}_ppad" type="capsule" fromto="0 0 0.006 0 0 {(L_PROX-6)*MM:.4f}" size="{(LINK_R+1.5)*MM:.4f}" rgba="0 0 0 0"/>
           <body name="{name}_dist" pos="0 0 {L_PROX*MM:.4f}">
             <joint name="{name}_dist" axis="0 -1 0" range="0 1.6" stiffness="{K_DIST}" damping="0.005" armature="0.0005"/>
             <geom class="link" type="capsule" fromto="0 0 0.005 0 0 {(L_DIST-TIP_R)*MM:.4f}" size="{LINK_R*MM:.4f}" rgba=".93 .93 .90 1"/>
             <geom class="tip" type="sphere" pos="-0.001 0 {(L_DIST-TIP_R)*MM:.4f}" size="{TIP_R*MM:.4f}"/>
             <site name="{name}_tip" pos="-0.004 0 {(L_DIST-3)*MM:.4f}" size="0.002" rgba="1 .7 .1 1"/>
+            <site name="{name}_pad" type="capsule" fromto="0 0 0.003 0 0 {(L_DIST-TIP_R)*MM:.4f}" size="{(TIP_R+1.5)*MM:.4f}" rgba="0 0 0 0"/>
           </body>
         </body>
       </body>'''
@@ -234,7 +236,8 @@ def build(cfg="A6", obj="sphere", obj_r=0.027, obj_m=0.075, friction=1.0, obj_z=
   <sensor>
     <framepos name="obj_pos" objtype="body" objname="obj"/>
     <frameangvel name="obj_angvel" objtype="body" objname="obj"/>
-    {"".join(f'<touch name="touch_{f}" site="{f}_tip"/>' for f in FINGERS)}
+    {"".join(f'<touch name="touch_{f}" site="{f}_pad"/>' for f in FINGERS)}
+    {"".join(f'<touch name="touch_{f}_prox" site="{f}_ppad"/>' for f in FINGERS)}
   </sensor>
 </mujoco>'''
 
