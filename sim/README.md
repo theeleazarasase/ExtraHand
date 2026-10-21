@@ -18,6 +18,7 @@ elastic return. The tendon model is the one from the Yale Model O twin (`twin.py
 | `extrahand_smoke.py` | env checker + fixed policies + 20k-step PPO for A6 and A3 → `results_extrahand_smoke.json` |
 | `extrahand_gaits.py` | scripted-gait screen for all 10 designs (30 s, go = ≥ 0.3 rad/s, no drop) → `results_extrahand_gaits.md/.json`, `extrahand_gaits.png` |
 | `extrahand_render.py` | → `extrahand.png` (ladder), `extrahand_candidates.png` (candidates mid-gait) |
+| `extrahand_sensitivity.py` | re-runs each design's best gait under one modelling change at a time (torsional friction, pad friction, fruit mass, latency) → `results_extrahand_sensitivity.md/.json` |
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt     # from the repo root
@@ -92,47 +93,48 @@ What this says:
 - **A6** passes both conditions at every grasp tested.
 - **Not modelled:** contacts are assumed to stick. Rolling and sliding gaits are outside the test.
 
-**Scripted-gait screen** (`extrahand_gaits.py`). Every design runs a 3-phase finger gait for 30 s.
-The screen keeps the best of 48–128 gait settings, including the mirror-image gait (swivel sweep and
-wave order both flipped) wherever the mechanism allows it. The hand is mirror-symmetric, so the sign of
-the rate is only the direction; designs are ranked by |rate|. Go means |rate| ≥ 0.3 rad/s with no drop.
-"Swing contact" is the share of swing time a finger still presses on the object (> 0.05 N).
+**Scripted-gait screen** (`extrahand_gaits.py`). Every design runs a 3-phase finger gait for 30 s. The
+screen searches 48–128 gait settings per design, including the mirror-image gait (swivel sweep and wave
+order both flipped) where the mechanism allows it; the hand is mirror-symmetric, so the sign of a rate
+is only its direction.
+
+Rotation is scored as **twist**: the rotation about the palm normal from the swing-twist split of the
+object's orientation change. The first version integrated ω·n_palm, which also counts a tumbling
+object (see "Gaps" below). **Go** needs |twist rate| ≥ 0.3 rad/s over 30 s, no drop, and the object's
+axis within 20° of the palm normal (95th percentile). The best steady gait is then re-run from 4 more
+random start offsets.
 
 ![gait screen](extrahand_gaits.png)
 
-| Design | Motors | Best rate (rad/s) | Rotation in 30 s (rad) | Swing contact | Gait settings that dropped | Go |
-|---|---|---|---|---|---|---|
-| A9 | 9 | −1.396 | −41.9 | 53% | 0/128 | **GO** |
-| A6 | 6 | −0.605 | −18.2 | 100% | 37/128 | **GO** |
-| A6d | 6 | +0.357 | +10.7 | 98% | 74/128 | **GO** |
-| A3 | 3 | +0.356 | +10.7 | 61% | 25/96 | **GO** (beats the rank test; see below) |
-| A4c | 4 | +0.273 | +8.20 | 99% | 49/64 | no-go (continuous; just under the threshold) |
-| H3 | 3 | +0.087 | +2.62 | 100% | 0/90 | no-go (continuous, slow) |
-| C1 | 1 | +0.080 | +2.39 | 100% | 0/6 | no-go (continuous, slow) |
-| A4 | 4 | +0.044 | +1.32 | 89% | 32/128 | no-go (slip creep) |
-| A2 / A1 | 2 / 1 | ≤ 0.007 | ≤ 0.21 | — | — | no-go |
+| Design | Motors | Twist rate (rad/s) | Tilt median / 95th | Swing contact | Holds on 5 starts | Go | Fastest gait at any tilt |
+|---|---|---|---|---|---|---|---|
+| A6 | 6 | −0.589 | 10° / 15° | 100% | 4/5 | **GO** | −0.63 @ 119° |
+| A9 | 9 | −0.463 | 9° / 17° | 58% | 2/5 | **GO** | −1.45 @ 152° |
+| A6d | 6 | +0.365 | 11° / 19° | 98% | 1/5 | **GO** (fragile) | +0.37 @ 19° |
+| A4c | 4 | +0.240 | 3° / 6° | 100% | 0/5 | no-go | +0.27 @ 25° |
+| A3 | 3 | +0.142 | 11° / 17° | 95% | 0/5 | no-go | +0.31 @ 31° |
+| H3 | 3 | +0.092 | 3° / 4° | 100% | 0/5 | no-go | +0.09 @ 4° |
+| C1 | 1 | +0.077 | 3° / 5° | 100% | 0/5 | no-go | +0.08 @ 5° |
+| A4 | 4 | −0.016 | 13° / 15° | 98% | 0/5 | no-go | −0.21 @ 168° |
+| A2 / A1 | 2 / 1 | ≤ 0.007 | ≤ 2° | — | 0/5 | no-go | ≤ 0.09 |
+
+Full table: `results_extrahand_gaits.md`. "Swing contact" is the share of swing time a finger still
+presses on the object (> 0.05 N); "fastest gait at any tilt" is what the old metric would have picked.
 
 **Reading:**
-- **A9 was gait-limited, not actuation-limited.** Before 2026-10-20 its proximal servos could only
-  command 0 to 1.6 rad, so its fingers could never open to the 17° spring rest that A6's slack tendon
-  reaches. The swing finger could not lift off, and it dragged the object back (the same failure the
-  open rest pose fixed for A6). With the actuator range matching the joint range, and a slack command
-  mapped to the spring rest (`direct_targets`), A9 reaches 1.40 rad/s, 2.3× A6. It is the only design
-  whose swing finger actually leaves the object for about half the swing.
-- **A6 does not lift its swing finger.** The finger stays on the object through 100% of the swing, at
-  about the same normal force as the holders. Its rotation is a sliding ratchet: two fingers sweeping
-  one way slowly beat one finger sweeping back fast. This is outside the rank test's sticking-contact
-  assumption, and hardware friction will decide whether it transfers.
-- **A3 rotates continuously with the swivels locked**, using a flexion-only travelling wave in the
-  mirrored order. Quaternion yaw confirms it: +9.1 rad in 30 s. The object drifts 13 mm off-centre on
-  average, but A6 and A9 drift 8–12 mm too. This contradicts the rank test's "no" for A3, so either
-  the test's sticking assumption is too strong (the gait rolls or slides the object) or the contact
-  model is too forgiving. Check it with contact-parameter sweeps (`impratio`, `solref`, friction)
-  before it goes in a paper.
-- **Other fixed cartridges** match the rank test: A4 only creeps by slip, and A2 and A1 stay flat.
-- **Mechanism designs.** A4c (4 motors) reaches 0.27 rad/s, and H3 and C1 (3 motors and 1 motor)
-  reach 0.08–0.09 rad/s. They get there by breaking the test's assumptions: phase-dependent coupling
-  for A4c, and sliding relocation for H3 and C1.
+- **A6 is the only robust go.** It keeps the axis within 15° and meets Go from 4 of 5 starts. Its swing
+  finger never leaves the object: the rotation is a sliding ratchet, two fingers sweeping one way
+  slowly beating one finger sweeping back fast. Pinning the object's centre on the palm axis stops it
+  (0.61 → 0.02 rad/s), so it also relies on the object shifting sideways.
+- **A9's earlier 1.40 rad/s was tumbling.** That gait tipped the object's axis by a median 41° (up to
+  74°). With the axis held, A9 manages 0.46 rad/s from 2 of 5 starts. Its fingers really do lift off
+  (58% swing contact), but its gait does not set the rotation direction reliably (see sensitivity).
+- **A3 (swivels locked) is back to no-go**, in line with the rank test. Its earlier 0.36 rad/s needed
+  the fingers to release fully and the object to rock (axis tilt up to 35°).
+- **A6d passes once, from 1 of 5 starts,** and fails with realistic torsional friction (below).
+- **Mechanism designs** (A4c, H3, C1) rotate steadily and keep the axis level (tilt95 ≤ 6°), but below
+  the 0.3 rad/s bar.
+- **Fixed couplings A4, A2, A1** stay flat, as the rank test predicts.
 
 ![candidates mid-gait](extrahand_candidates.png)
 
@@ -144,9 +146,12 @@ the rate is only the direction; designs are ranked by |rate|. Go means |rate| �
 - **Reward:** clip(ω·n_palm, ±1 rad/s), minus 10 on a drop. A drop means the object moved more than 3 cm
   from its grasped position, and it ends the episode.
 - **Reset:** every episode starts from a settled palm-down grasp.
+- **Info:** `twist` (rotation about the palm normal, rad), `tilt` (deg), `drift` (centre offset, m) and
+  the old `rotation` (∫ω·n). `max_tilt_deg` optionally ends an episode when the axis tips too far.
 - **Speed:** about 2,300 env steps/s on one Mac CPU core.
 
-**Smoke test** (3 episodes × 200 steps = 10 s; return = Σ clipped ω):
+**Smoke test** (3 episodes × 200 steps = 10 s; return = Σ clipped ω). Run before the touch-sensor fix,
+so the PPO column used the old 37-value observation; rerun it with stable-baselines3 installed.
 
 | | hold grasp | random actions | swivel stroke ±20° @ 0.5 Hz | PPO, 20k steps (≈11 s) |
 |---|---|---|---|---|
@@ -158,7 +163,52 @@ random tendon commands drop the sphere, so the drop penalty is exercised. The 20
 shows that the training loop works; a real policy needs on the order of 10⁸ steps (MJX on a GPU, per
 the plan).
 
+**Sensitivity** (`extrahand_sensitivity.py`). Each design's best steady gait, one modelling change at a
+time, 3 starts each: mean twist rate in rad/s, and how many starts meet Go.
+
+| Design | baseline | torsion 5 mm | torsion 2 mm | μ 0.8 | μ 0.6 | mass 110 g | latency 50 ms |
+|---|---|---|---|---|---|---|---|
+| A6 | −0.40 (2/3) | −0.67 (3/3) | −0.66 (3/3) | −0.55 (3/3) | −0.19 (0/3) | −0.38 (2/3) | −0.41 (2/3) |
+| A6d | +0.36 (1/3) | −0.01 (0/3) | −0.04 (0/3) | +0.83 (3/3) | +0.78 (0/3) | +0.18 (0/3) | +0.32 (0/3) |
+| A9 | −0.46 (2/3) | +0.60 (3/3) | +0.76 (3/3) | −0.71 (0/3) | −0.81 (0/3) | −0.39 (1/3) | −0.45 (1/3) |
+| A4c | +0.22 (0/3) | +0.23 (0/3) | +0.22 (0/3) | +0.10 (0/3) | +0.11 (0/3) | +0.25 (0/3) | +0.18 (0/3) |
+| A3 | +0.14 (0/3) | +0.20 (0/3) | +0.21 (0/3) | +0.15 (0/3) | +0.08 (0/3) | +0.19 (0/3) | +0.14 (0/3) |
+| A4 | −0.01 (0/3) | −0.02 (0/3) | −0.02 (0/3) | −0.01 (0/3) | −0.00 (0/3) | −0.01 (0/3) | −0.01 (0/3) |
+
+- **A6 holds up.** With realistic torsional friction it is faster and meets Go from every start; it
+  needs pad friction μ ≥ 0.8 (fails at 0.6).
+- **A6d's go depends on the model's 20 mm torsional friction.** At 2–5 mm it stops rotating.
+- **A9's direction flips** when only the torsional friction changes, and at μ 0.8 or 0.6 it rotates fast
+  but tips past 20°. Its scripted gait does not control the object; a learned policy may.
+- **The no-go designs stay no-go** under every change.
+
+**Gaps found in the original simulation** (2026-10-21):
+1. **The rotation metric counted tumbling.** ∫ω·n_palm rewards an object that rolls over; it made A9 look
+   2.3× faster than A6 and gave A3 a go. Fixed: twist + tilt + drift, Go needs tilt95 ≤ 20°.
+2. **Touch observations were not touch.** The env indexed `sensordata` by sensor id instead of address,
+   so the three "touch" values were the object's height and two angular-velocity components (privileged
+   state). Fixed.
+3. **Touch sites missed the contacts.** The 2 mm fingertip sites never registered; about half of each
+   finger's force goes through the proximal link and only ~20% through the fingertip sphere. Touch now
+   uses pad-sized sites on the distal and proximal links (6 values; the observation grows from 37 to 40).
+4. **Torsional friction is too high.** The model's 0.02 m spin-friction length is a 20 mm patch on a
+   7.5 mm fingertip; a silicone pad patch is a few mm. A6d's result depends on it. Not changed yet:
+   set it from a pad measurement (see Still to do).
+5. **One start state per gait.** The screen ranked gaits from a single start; it now re-runs the best
+   gait from 4 more offsets, and A6d (1/5) and A9 (2/5) turn out fragile.
+6. **The grasp is enveloping, not fingertip.** Proximal links carry about half the contact force. The
+   rank test merges each finger's contacts into one force-weighted point, which hides that; its verdicts
+   still hold at the 6–10 mm offsets seen during gaits, but A6's relocation margin for one pair falls to
+   0.008 at 10 mm (threshold 0.001).
+7. **The rank test assumes sticking contacts,** but A6's swing finger slides instead of lifting. The
+   test predicts the go/no-go split correctly; it does not describe how A6 rotates.
+8. **Not modelled yet:** a stem (fruit attached to a branch), objects other than the sphere, tendon
+   routing friction beyond joint damping, servo current limits on the tendon motors, and orientations
+   other than palm down.
+
 **Still to do:**
+- Measure pad torsional and sliding friction on a real fruit and set `torsion`/`PAD_FRICTION` from it
+  (gap 4); keep pads at μ ≥ 0.8.
 - Train PPO on A6, A4, A3 and A4c to test whether any policy beats the rank-test bound.
 - Use the cylinder and rounded-cube objects (`build(obj="cylinder")` exists; the cube does not).
 - Add domain randomisation.
