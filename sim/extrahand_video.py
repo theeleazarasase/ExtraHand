@@ -1,5 +1,6 @@
 """
-Record palm-down rotation videos of the extraHand hand with its best scripted gait (results_extrahand_gaits.json).
+Record palm-down rotation videos of the extraHand hand with its best scripted gait (results_extrahand_gaits.json;
+L3S from results_l3s.json).
 Side view and view from below, side by side, with time, twist about the palm normal, and tilt overlaid
 (the same metrics as the gait screen).
 
@@ -18,6 +19,8 @@ SECONDS = float(sys.argv[sys.argv.index("--seconds") + 1]) if "--seconds" in sys
 if "--seconds" in sys.argv: args.remove(sys.argv[sys.argv.index("--seconds") + 1])
 cfgs = args or ["A6"]
 best = json.load(open(os.path.join(HERE, "results_extrahand_gaits.json")))
+if os.path.exists(os.path.join(HERE, "results_l3s.json")):            # L3S (hardware build): extrahand_l3s.py
+    best["L3S"] = {"best": json.load(open(os.path.join(HERE, "results_l3s.json")))["L3S"]["gait"]["best"]}
 W, H, FPS = 640, 640, 30
 try:
     font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf", 26)

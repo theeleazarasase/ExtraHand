@@ -69,7 +69,7 @@ if __name__ == "__main__":
 
 
 def video(cfg="L3S", out=None, fps=30, W=640, H=640):
-    """Grasp, hold, then the shake test, side view and view from below -> media/extrahand_<cfg>_grasp_shake.mp4"""
+    """Grasp, hold, then the shake test: close-up side view and a 3/4 view of the whole hand (palm shell translucent) -> media/extrahand_<cfg>_grasp_shake.mp4"""
     import os, subprocess
     from PIL import Image, ImageDraw, ImageFont
     out = out or os.path.join("media", f"extrahand_{cfg}_grasp_shake.mp4"); os.makedirs("media", exist_ok=True)
@@ -95,10 +95,11 @@ def video(cfg="L3S", out=None, fps=30, W=640, H=640):
                     ax = "xyz".index(name[-1]); m.opt.gravity[ax] += -acc * np.sin(2 * np.pi * 3 * t)
                 if name in ("open", "close (object pinned)"): d.qpos[oq:oq+7] = q0; d.qvel[ov:ov+6] = 0
                 mujoco.mj_step(m, d); t += m.opt.timestep
-            R.update_scene(d, cam(150, 12, 0.30)); a = R.render().copy(); R.update_scene(d, cam(90, 89, 0.26)); b = R.render().copy()
+            R.update_scene(d, cam(150, 12, 0.30)); a = R.render().copy()
+            c3 = cam(205, -18, 0.62); c3.lookat[:] = (0, 0, 0.45); R.update_scene(d, c3); b = R.render().copy()
             img = Image.new("RGB", (2 * W, H + 90), (245, 245, 245)); img.paste(Image.fromarray(a), (0, 90)); img.paste(Image.fromarray(b), (W, 90))
             dr_ = ImageDraw.Draw(img)
-            dr_.text((16, 12), f"extraHand {cfg}: linkage fingers, 3 STS3215 servos (0.35 N·m limit), 54 mm / 75 g sphere, MuJoCo", fill=(20, 20, 20), font=font)
+            dr_.text((16, 12), f"extraHand {cfg} from the CAD: linkage fingers, 3 STS3215 servos (0.35 N·m), 54 mm / 75 g sphere, MuJoCo", fill=(20, 20, 20), font=font)
             dr_.text((16, 52), f"t = {t:4.1f} s    {name}    object offset from start = {1000*np.linalg.norm(d.xpos[o][:3] - np.r_[0, 0, d.xpos[o][2]] ):.1f} mm (xy)", fill=(80, 80, 80), font=small)
             ff.stdin.write(np.asarray(img).tobytes())
     ff.stdin.close(); ff.wait(); R.close(); print("wrote", out)

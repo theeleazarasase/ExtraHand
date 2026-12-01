@@ -31,7 +31,8 @@ Extended candidates (proposal designs; same fingers and palm, mechanism changes 
                  Cam profile lives in Drive.
 
 Hardware build (Dec 2026):
-  L3S  3 motors  linkage fingers (cad/linkfinger.py): a push rod and four-bar couple distal to proximal
+  L3S  3 motors  built from the CAD meshes (assets/l3s, written by export_l3s_cad.py; see l3s_cad()).
+                 Linkage fingers (cad/linkfinger.py): a push rod and four-bar couple distal to proximal
                  (q_dist = poly(q_prox), fitted to the CAD kinematics), no joint springs; swivels keyed at
                  0; one FEETECH STS3215 per finger through a scotch yoke, run in current-limited position
                  mode, modelled as a position servo on the proximal joint with a torque limit at the
@@ -87,6 +88,9 @@ L3S_POLY       = (0.000193, 1.072878, -0.006738, -0.078468, 0.031311)   # q_dist
                                                # extrahand_linkfinger.kin over -10..90° (max error 0.03°)
 L3S_OPEN, L3S_CLOSE = np.deg2rad(-10), 1.2     # proximal target range (rad); -10° is the open end of the stroke
 L3S_KP, L3S_KV, L3S_TAU = 4.0, 0.05, 0.35      # position servo on the proximal joint; torque limit (N·m)
+
+L3S_ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "l3s")   # export_l3s_cad.py
+PETG_PART, TPU_PAD, LINK_FRICTION = 700, 1200, 0.5      # kg/m^3 (PETG at partial infill, TPU pads); PETG friction
 
 FINGERS = ("f0", "f1", "f2")
 
@@ -148,11 +152,75 @@ def finger(name, ang_deg, sw_k=0.0, sw_ref=0.0, linkage=False):
       </body>'''
 
 
+def l3s_cad():
+    """MJCF pieces for L3S from the exported CAD meshes (assets/l3s). Returns dict(asset, palm, fingers, aux, eq).
+    Fingers keep the joint layout of every other config (sw, prox, dist per finger); the drive train (coupler,
+    slider and rod, drive link, crank, pusher) follows the proximal angle through the CAD-fitted polynomials as
+    visual-only bodies placed after the fingers."""
+    import json
+    J = json.load(open(os.path.join(L3S_ASSETS, "l3s_cad.json"))); mm = lambda v: " ".join(f"{x * MM:.6f}" for x in v)
+    asset = f'<mesh name="l3s_{{}}" file="{L3S_ASSETS}/{{}}.stl" scale="0.001 0.001 0.001"/>'
+    names = [p_[:-4] for p_ in (v["file"] for v in J["parts"].values())]
+    A = "".join(asset.format(n, n) for n in names)
+    vis = 'contype="0" conaffinity="0" group="1"'
+    palm = (f'<geom name="palm" type="mesh" mesh="l3s_palm" rgba=".93 .93 .90 .22" density="{PETG_PART}"/>'
+            f'<geom type="mesh" mesh="l3s_mount" rgba=".35 .35 .38 1" {vis} mass="0"/>'
+            f'<geom type="mesh" mesh="l3s_cage_L3S" rgba=".80 .80 .78 1" {vis} mass="0"/>'
+            + "".join(f'<geom type="mesh" mesh="l3s_drive_fixed_{k}" rgba=".12 .12 .13 1" {vis} mass="0"/>' for k in range(3)))
+    H, LP = J["H"], J["LP"]; fingers, aux, eq = "", "", []
+    tiny = '<inertial pos="0 0 0" mass="1e-4" diaginertia="1e-9 1e-9 1e-9"/>'
+    for k, (f, a_deg) in enumerate(zip(FINGERS, J["angles"])):
+        a = np.deg2rad(a_deg); x, y = J["BASE_R"] * np.cos(a) * MM, J["BASE_R"] * np.sin(a) * MM
+        fingers += f'''
+      <body name="{f}_base" pos="{x:.5f} {y:.5f} 0" euler="0 0 {a:.5f}">
+        <joint name="{f}_sw" type="hinge" axis="0 0 1" range="{-SWIVEL_RANGE:.4f} {SWIVEL_RANGE:.4f}" damping="0.05" armature="0.002"/>
+        <geom type="mesh" mesh="l3s_base_L" rgba=".93 .93 .90 1" density="{PETG_PART}" friction="{LINK_FRICTION} 0.02 0.001"/>
+        <geom type="mesh" mesh="l3s_swivel_gear" rgba=".85 .55 .15 1" {vis} mass="0"/>
+        <body name="{f}_prox" pos="0 0 {H * MM:.4f}">
+          <joint name="{f}_prox" axis="0 -1 0" range="{L3S_OPEN:.3f} 1.6" damping="0.02" armature="0.0005"/>
+          <geom type="mesh" mesh="l3s_prox_L" rgba=".93 .93 .90 1" density="{PETG_PART}" friction="{LINK_FRICTION} 0.02 0.001"/>
+          <geom type="mesh" mesh="l3s_prox_pad_L" class="tip" density="{TPU_PAD}"/>
+          <site name="{f}_ppad" type="box" pos="-0.0085 0 0.013" size="0.003 0.007 0.006" rgba="0 0 0 0"/>
+          <body name="{f}_dist" pos="0 0 {LP * MM:.4f}">
+            <joint name="{f}_dist" axis="0 -1 0" range="-0.3 1.7" damping="0.01" armature="0.0005"/>
+            <geom type="mesh" mesh="l3s_dist_L" rgba=".93 .93 .90 1" density="{PETG_PART}" friction="{LINK_FRICTION} 0.02 0.001"/>
+            <geom type="mesh" mesh="l3s_dist_pad_L" class="tip" density="{TPU_PAD}"/>
+            <site name="{f}_tip" pos="-0.006 0 0.033" size="0.002" rgba="1 .7 .1 1"/>
+            <site name="{f}_pad" type="box" pos="-0.007 0 0.0218" size="0.003 0.007 0.011" rgba="0 0 0 0"/>
+          </body>
+        </body>
+      </body>'''
+        B0, S0 = J["B0"], J["S0"]; lvl = J["levels"][k]
+        aux += f'''
+      <body name="a{k}_station" pos="{x:.5f} {y:.5f} 0" euler="0 0 {a:.5f}">
+        {tiny}
+        <body name="a{k}_coupler" pos="{mm([B0[0], 0, B0[1]])}">{tiny}<joint name="a{k}_coupler" axis="0 -1 0"/>
+          <geom type="mesh" mesh="l3s_coupler_L" rgba=".70 .72 .75 1" {vis} mass="0"/></body>
+        <body name="a{k}_slider">{tiny}<joint name="a{k}_slider" type="slide" axis="0 0 1"/>
+          <geom type="mesh" mesh="l3s_slider_L" rgba=".70 .72 .75 1" {vis} mass="0"/>
+          <geom type="mesh" mesh="l3s_steel_rod_L" rgba=".60 .62 .66 1" {vis} mass="0"/>
+          <body name="a{k}_drivelink" pos="{mm([S0[0], 0, S0[1]])}">{tiny}<joint name="a{k}_drivelink" axis="0 -1 0"/>
+            <geom type="mesh" mesh="l3s_drivelink_L" rgba=".70 .72 .75 1" {vis} mass="0"/></body>
+        </body>
+        <body name="a{k}_crank" pos="0 0 {lvl * MM:.4f}">{tiny}<joint name="a{k}_crank" axis="1 0 0"/>
+          <geom type="mesh" mesh="l3s_crank_{k}" rgba=".85 .55 .15 1" {vis} mass="0"/></body>
+        <body name="a{k}_pusher">{tiny}<joint name="a{k}_pusher" type="slide" axis="0 0 1"/>
+          <geom type="mesh" mesh="l3s_pusher_{k}" rgba=".80 .80 .78 1" {vis} mass="0"/></body>
+      </body>'''
+        pc = lambda n: " ".join(f"{v:.6f}" for v in J["poly"][n])
+        eq += [f'<joint name="link_{f}" joint1="{f}_dist" joint2="{f}_prox" polycoef="{pc("dist")}" solref="0.004 1"/>',
+               f'<joint joint1="{f}_sw" polycoef="0 0 0 0 0" solref="0.004 1"/>']
+        eq += [f'<joint joint1="a{k}_{n}" joint2="{f}_prox" polycoef="{pc(src)}" solref="0.004 1"/>'
+               for n, src in (("coupler", "coupler"), ("slider", "slider"), ("drivelink", "drivelink"), ("crank", "crank"), ("pusher", "slider"))]
+    return dict(asset=A, palm=palm, fingers=fingers, aux=aux, eq=eq)
+
+
 def build(cfg="A6", obj="sphere", obj_r=0.027, obj_m=0.075, friction=1.0, obj_z=None):
     """MJCF string for one actuation configuration. Default object: 54 mm, 75 g tangerine."""
     c = CONFIGS[cfg]
     kind = kind_of(cfg)
-    fingers = "".join(finger(n, a, *swivel_spring(cfg), linkage=kind == "linkage") for n, a in zip(FINGERS, FINGER_ANG))
+    cad = l3s_cad() if kind == "linkage" else None
+    fingers = cad["fingers"] if cad else "".join(finger(n, a, *swivel_spring(cfg)) for n, a in zip(FINGERS, FINGER_ANG))
     pin_h = L3S_PIN_H if kind == "linkage" else PIN_H
 
     # flexion: one fixed tendon per spool. A whiffletree over n fingers averages their tendon
@@ -191,9 +259,7 @@ def build(cfg="A6", obj="sphere", obj_r=0.027, obj_m=0.075, friction=1.0, obj_z=
     elif kind in ("helix", "cam"):
         pass                                    # swivel driven only through the tendon
     elif kind == "linkage":                     # four-bar couples distal to proximal; servo on the proximal joint
-        pc = " ".join(f"{v:.6f}" for v in L3S_POLY)
-        eq += [f'<joint name="link_{f}" joint1="{f}_dist" joint2="{f}_prox" polycoef="{pc}" solref="0.004 1"/>' for f in FINGERS]
-        eq += [f'<joint joint1="{f}_sw" polycoef="0 0 0 0 0" solref="0.004 1"/>' for f in FINGERS]
+        eq += cad["eq"]
         act += [f'<position name="a_{f}" joint="{f}_prox" kp="{L3S_KP}" kv="{L3S_KV}" forcerange="{-L3S_TAU} {L3S_TAU}" '
                 f'ctrlrange="{L3S_OPEN:.4f} {L3S_CLOSE:.4f}"/>' for f in FINGERS]
     elif c["swivel"] == "independent":
@@ -223,6 +289,7 @@ def build(cfg="A6", obj="sphere", obj_r=0.027, obj_m=0.075, friction=1.0, obj_z=
     <texture name="grid" type="2d" builtin="checker" rgb1=".86 .86 .84" rgb2=".80 .80 .78" width="300" height="300"/>
     <texture name="sky" type="skybox" builtin="gradient" rgb1=".95 .95 .96" rgb2=".70 .74 .80" width="256" height="256"/>
     <material name="grid" texture="grid" texrepeat="8 8"/>
+    {cad["asset"] if cad else ""}
   </asset>
   <default>
     <geom friction="{friction} 0.02 0.001" solref="0.008 1" solimp="0.95 0.99 0.001"/>
@@ -237,9 +304,10 @@ def build(cfg="A6", obj="sphere", obj_r=0.027, obj_m=0.075, friction=1.0, obj_z=
     <geom name="stand" type="box" size="0.012 0.012 0.03" pos="0 0 {HANG_Z + PALM_T*MM + 0.03:.4f}" rgba=".35 .35 .38 1" contype="0" conaffinity="0"/>
 
     <body name="palm" pos="0 0 {HANG_Z:.4f}" euler="{np.pi:.6f} 0 0">
-      <geom name="palm" type="cylinder" size="{PALM_R*MM:.4f} {0.5*PALM_T*MM:.4f}" pos="0 0 {-0.5*PALM_T*MM:.4f}" rgba=".93 .93 .90 1" mass="0.12"/>
+      {cad["palm"] if cad else f'<geom name="palm" type="cylinder" size="{PALM_R*MM:.4f} {0.5*PALM_T*MM:.4f}" pos="0 0 {-0.5*PALM_T*MM:.4f}" rgba=".93 .93 .90 1" mass="0.12"/>'}
       <site name="palm_normal" pos="0 0 0" zaxis="0 0 1" size="0.003"/>
       {fingers}
+      {cad["aux"] if cad else ""}
       {ring}
     </body>
 

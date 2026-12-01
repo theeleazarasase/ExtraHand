@@ -216,19 +216,26 @@ time, 3 starts each: mean twist rate in rad/s, and how many starts meet Go.
 - System-ID the spring rates, as was done for the Model O.
 
 
-## L3S: the hardware build (Dec 2026)
+## L3S: the hardware build, simulated from the CAD (Dec 2026)
 
-`L3S` in `extrahand.py` models the cartridge being built: three linkage fingers on three FEETECH STS3215 servos, with the swivels keyed at 0.
-- **Coupling:** the four-bar ties the distal joint to the proximal one (quartic fit to `cad/linkfinger.py` kinematics, within 0.03°).
-- **Height:** the proximal pin sits 23 mm above the palm.
-- **Servo:** each STS3215 is a position servo on the proximal joint, limited to the 0.35 N·m the drive was sized for in `cad/l3s_margins.py`.
+`L3S` in `extrahand.py` is the cartridge being built: three linkage fingers on three FEETECH STS3215 servos, with the swivels keyed at 0. It is
+built from the real CAD. `export_l3s_cad.py` exports the parts from `cad/` (`preview.build()`, `linkfinger.py`, the L3S cartridge) into
+`assets/l3s/`:
+- **Real meshes:** the palm shell, mount, cage, servos, cranks, pushers, and each finger's base, links, coupler, slider, rod, drive link, and TPU pads.
+- **Collision:** the finger base, links, pads, and palm collide (convex hulls of the CAD meshes). PETG friction is 0.5 and TPU pads 1.2.
+- **Coupling:** the four-bar ties the distal joint to the proximal one. The drive train (coupler, slider and rod, drive link, crank, pusher) follows
+  the proximal angle through polynomials fitted to the CAD kinematics. Checked against the CAD from −10° to 90°, every pin is within 0.013 mm.
+- **Servo:** each STS3215 is a position servo on the proximal joint, limited to the 0.35 N·m the drive was sized for (`cad/l3s_margins.py`).
 
-| Run | File | Result |
+| Run | File | L3S result |
 |---|---|---|
-| Grasp, hold, and shake (±3 mm at 3 Hz on each axis), scripted-gait screen | `extrahand_l3s.py` → `results_l3s.md` | L3S pinches the 54 mm ball with nearly straight fingers: 0.2 mm sag, held through the shake. Best scripted gait: no rotation. |
-| Sampling MPC, twist cost and original ω·n cost, A3 vs L3S | `extrahand_mpc.py` → `results_extrahand_mpc_{twist,omega}.md` | L3S: 0.01–0.02 rad/s. A3: 0.23 rad/s with the ω·n cost, but the ball tilts 58–95° (95th percentile); 0.09 rad/s with the twist cost. No run passes Go. |
-| Grasp and shake video | `python -c "import extrahand_l3s as L; L.video('L3S')"` | `media/extrahand_L3S_grasp_shake.mp4` |
+| Grasp, hold 5 s, shake ±3 mm at 3 Hz on each axis | `extrahand_l3s.py` → `results_l3s.md` | Pinches the 54 mm ball with nearly straight fingers (2°). Sags 1.3 mm and holds through the shake. |
+| Scripted-gait screen (A3 gait family as proximal targets) | same | **+0.41 rad/s twist, tilt 17° median / 19° 95th, no drop: Go, and it holds on 5 of 5 starts.** 76 of 96 gaits are steady. Swing fingers lift off (0.3% swing contact). |
+| Sampling MPC, twist and ω·n costs | `extrahand_mpc.py` → `results_extrahand_mpc_*.md` | 0.01–0.07 rad/s. MPC does not find the gait the scripted screen finds. |
+| Videos | `extrahand_video.py L3S`, `extrahand_l3s.video('L3S')` | `media/extrahand_L3S_gait.mp4`, `media/extrahand_L3S_grasp_shake.mp4` |
 
-Why L3S cannot turn the ball: the fingers have no compliance and no swivel. The A3 tendon hand rotates through the small object
-twist that comes from compliant tendon-driven curl, and the rigid four-bar removes that. L3S is a stiff, reliable grasp for
-hardware tests. In-hand rotation needs the swivel motors (4–6 motor chassis) or a compliant distal joint.
+On the same task the tendon A3 gets 0.14 rad/s (no-go). With the original ω·n cost, A3 MPC turns at 0.23 rad/s but the ball tilts 58–95°.
+
+An earlier primitive-geometry L3S (capsule links, no pads) did not rotate the ball at all. The rotation comes from the real
+contact geometry, the TPU pads and link profiles, so expect it to depend on pad friction and shape. Collision uses convex hulls of
+the CAD meshes, so hardware is the real test. The ball's start height uses the same rule as the other designs.
