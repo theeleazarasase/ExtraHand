@@ -215,3 +215,20 @@ time, 3 starts each: mean twist rate in rad/s, and how many starts meet Go.
 - Swap in the Fusion-generated geometry once the CAD exists.
 - System-ID the spring rates, as was done for the Model O.
 
+
+## L3S: the hardware build (Dec 2026)
+
+`L3S` in `extrahand.py` models the cartridge being built: three linkage fingers on three FEETECH STS3215 servos, with the swivels keyed at 0.
+- **Coupling:** the four-bar ties the distal joint to the proximal one (quartic fit to `cad/linkfinger.py` kinematics, within 0.03°).
+- **Height:** the proximal pin sits 23 mm above the palm.
+- **Servo:** each STS3215 is a position servo on the proximal joint, limited to the 0.35 N·m the drive was sized for in `cad/l3s_margins.py`.
+
+| Run | File | Result |
+|---|---|---|
+| Grasp, hold, and shake (±3 mm at 3 Hz on each axis), scripted-gait screen | `extrahand_l3s.py` → `results_l3s.md` | L3S pinches the 54 mm ball with nearly straight fingers: 0.2 mm sag, held through the shake. Best scripted gait: no rotation. |
+| Sampling MPC, twist cost and original ω·n cost, A3 vs L3S | `extrahand_mpc.py` → `results_extrahand_mpc_{twist,omega}.md` | L3S: 0.01–0.02 rad/s. A3: 0.23 rad/s with the ω·n cost, but the ball tilts 58–95° (95th percentile); 0.09 rad/s with the twist cost. No run passes Go. |
+| Grasp and shake video | `python -c "import extrahand_l3s as L; L.video('L3S')"` | `media/extrahand_L3S_grasp_shake.mp4` |
+
+Why L3S cannot turn the ball: the fingers have no compliance and no swivel. The A3 tendon hand rotates through the small object
+twist that comes from compliant tendon-driven curl, and the rigid four-bar removes that. L3S is a stiff, reliable grasp for
+hardware tests. In-hand rotation needs the swivel motors (4–6 motor chassis) or a compliant distal joint.

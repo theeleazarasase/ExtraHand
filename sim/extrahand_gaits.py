@@ -11,6 +11,7 @@ How each design realises that:
   A6d         sum of the finger's two tendons = Tst/Tsw, difference = swivel angle via the centring spring
   A4, A2      ring sawtooth (all swivels together); A2 has one spool, so tension stays at Tst
   A3, A1      no swivel: tension cycle only (A1: all fingers together)
+  L3S         no swivel: the same cycle as A3, as proximal angle targets for the linkage fingers
   A4c         ring turns steadily (2A per stance); a finger rides it while its tendon is > 0.5
   H3          tendon profile only (extrahand.cam_tension): tension above the preload swivels the finger
   C1          one camshaft speed; the lobe shape is extrahand.CAM_PROFILE (set from the best H3 gait)
@@ -71,7 +72,7 @@ def gait(cfg, env, p):
         if cfg in ("A4", "A2"):
             ring = sweep((t / T) % 1.0, s, A) / SWIVEL_RANGE
             return np.r_[n2a(te) if cfg == "A4" else n2a([Tst]), ring]
-        if cfg == "A3": return n2a(te)
+        if cfg in ("A3", "L3S"): return n2a(te)     # L3S: command -> proximal angle target (linkage)
         if cfg == "A1": return n2a([tension((t / T) % 1.0, s, Tst, Tsw)])
         if cfg == "A4c": return np.r_[n2a(te), np.clip(-2 * A / (s * T) / RING_SPEED, -1, 1)]
         if cfg == "H3": return n2a([cam_tension(2 * np.pi * xi, s, p["t0"], 1.0, Tsw) for xi in x])
@@ -83,7 +84,7 @@ def gait(cfg, env, p):
 def grid(cfg):
     sw = dict(T=[0.6, 0.8, 1.0, 1.5], A=[0.5, 0.65], s=[0.6, 0.67], Tsw=[0.2, 0.35], Tst=[0.8, 1.0])
     if cfg in ("A6", "A9", "A6d", "A4", "A2", "A4c"): g = sw
-    elif cfg in ("A3", "A1"): g = dict(T=[0.6, 0.8, 1.0, 1.5], s=[0.6, 0.67], Tsw=[0.0, 0.2, 0.35], Tst=[0.8, 1.0])
+    elif cfg in ("A3", "A1", "L3S"): g = dict(T=[0.6, 0.8, 1.0, 1.5], s=[0.6, 0.67], Tsw=[0.0, 0.2, 0.35], Tst=[0.8, 1.0])
     elif cfg == "H3": g = dict(T=[0.6, 0.8, 1.0, 1.5, 3.0], s=[0.6, 0.7], t0=[0.5, 0.6, 0.75], Tsw=[0.2, 0.35, 0.5])
     elif cfg == "C1": g = dict(T=[0.6, 0.8, 1.0, 1.5, 2.0, 3.0])
     if cfg not in ("H3", "C1", "A4c"): g["mirror"] = [1, -1]   # H3/C1/A4c swivel only one way (spring, ratchet)
