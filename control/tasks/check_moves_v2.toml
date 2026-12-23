@@ -1,0 +1,61 @@
+name = "Check moves: a different motion from hand-task measure"
+
+[[step]]
+do = "enable"
+
+[[step]]
+do = "move"
+deg = [-15.0, -5.0, 5.0]
+speed_deg_s = 40.0
+
+[[step]]
+do = "wait"
+s = 1.0
+
+[[step]]
+do = "move"
+deg = [6.0, -16.0, -4.0]
+speed_deg_s = 120.0
+
+[[step]]
+do = "wait"
+s = 0.7
+
+[[step]]
+do = "move"
+deg = [-10.0, 7.0, -18.0]
+speed_deg_s = 80.0
+
+[[step]]
+do = "wait"
+s = 0.9
+
+[[step]]
+do = "move"
+deg = [0.0, 0.0, 0.0]
+speed_deg_s = 15.0
+
+[[step]]
+do = "wait"
+s = 1.8
+
+[[step]]
+do = "move"
+deg = [8.0, -10.0, 2.0]
+speed_deg_s = 200.0
+
+[[step]]
+do = "wait"
+s = 0.5
+
+[[step]]
+do = "move"
+deg = [-18.0, -18.0, -18.0]
+speed_deg_s = 30.0
+
+[[step]]
+do = "wait"
+s = 1.5
+
+[[step]]
+do = "stop"

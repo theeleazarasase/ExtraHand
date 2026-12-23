@@ -1,0 +1,56 @@
+import { Slider, Palette } from "std-widgets.slint";
+
+import { Look, Card, Key, Bar, Label } from "parts.slint";
+export { TwinWindow, Learned } from "twin.slint";
+
+export struct FingerRow { deg: float, sent: float, load: float, amps: float, temp: float, touching: bool }
+
+export component HandWindow inherits Window {
+    title: "extraHand"; preferred-width: 940px; preferred-height: 660px; min-width: 820px; min-height: 600px; default-font-family: "SF Pro Text"; background: @linear-gradient(170deg, #eef1f5, #d3d8df);
+    in property <string> hand; in property <string> port; in property <bool> simulated; in property <bool> online; in property <bool> on; in property <bool> fault;
+    in property <string> grip; in property <bool> grip-good; in property <bool> grip-bad; in property <string> note; in property <string> rate; in property <string> volts;
+    in property <float> open-deg: -20; in property <float> close-deg: 68; in property <float> torque-max: 0.44; in-out property <float> torque: 0.44; in property <[FingerRow]> fingers; in-out property <[float]> goals;
+    callback enable; callback stop; callback clear; callback open; callback grip-now(float); callback move(int, float);
+    forward-focus: keys; init => { Palette.color-scheme = ColorScheme.light; }
+    keys := FocusScope { key-pressed(e) => { if (e.text == Key.Escape || e.text == " ") { root.stop(); return accept; } reject }
+    VerticalLayout {
+        padding: 24px; spacing: 16px;
+        HorizontalLayout {
+            spacing: 12px; alignment: space-between;
+            VerticalLayout { spacing: 2px; Text { text: "extraHand " + root.hand; font-family: "New York"; font-size: 30px; font-weight: 600; color: Look.ink; } Label { text: !root.online ? "Waiting for hand-driver" : (root.simulated ? "Simulated hand" : "Real hand on " + root.port) + "   " + root.rate + "   " + root.volts; } }
+            VerticalLayout { alignment: center; Key { width: 170px; height: 60px; text: "Stop"; size: 22px; face: Look.red; ink: white; clicked => { root.stop(); } } }
+        }
+        Card {
+            height: 84px;
+            HorizontalLayout {
+                padding: 18px; spacing: 12px;
+                VerticalLayout { alignment: center; spacing: 3px; horizontal-stretch: 1; Text { text: root.grip; font-size: 21px; font-weight: 600; color: root.fault || root.grip-bad ? Look.red : root.grip-good ? Look.green : Look.ink; } if root.note != "": Text { text: root.note; font-size: 13px; color: root.fault ? Look.red : Look.soft; overflow: elide; } }
+                if root.fault: Key { width: 130px; text: "Clear fault"; clicked => { root.clear(); } }
+                if !root.fault: Key { width: 130px; text: root.on ? "Motors on" : "Turn on"; enabled: root.online && !root.on; face: root.on ? #e3f1e8 : Look.blue; ink: root.on ? Look.green : white; clicked => { root.enable(); } }
+                Key { width: 110px; text: "Open"; enabled: root.on; clicked => { root.open(); } }
+                Key { width: 110px; text: "Grip"; enabled: root.on; clicked => { root.grip-now(root.torque); } }
+            }
+        }
+        Card {
+            height: 64px;
+            HorizontalLayout { padding-left: 20px; padding-right: 20px; spacing: 14px; Text { text: "Grip torque limit"; vertical-alignment: center; color: Look.ink; font-size: 15px; } Slider { minimum: 0.05; maximum: root.torque-max; value <=> root.torque; horizontal-stretch: 1; } Text { width: 80px; text: round(root.torque * 100) / 100 + " N m"; vertical-alignment: center; horizontal-alignment: right; color: Look.ink; font-size: 15px; } }
+        }
+        HorizontalLayout {
+            spacing: 16px; vertical-stretch: 1;
+            for f[i] in root.fingers: Card {
+                horizontal-stretch: 1; min-width: 170px;
+                VerticalLayout {
+                    padding: 18px; spacing: 9px; alignment: start;
+                    HorizontalLayout { Text { text: "Finger " + (i + 1); font-size: 17px; font-weight: 600; color: Look.ink; } Text { text: f.touching ? "touching" : ""; color: Look.green; font-size: 14px; font-weight: 600; horizontal-alignment: right; vertical-alignment: center; } }
+                    Text { text: round(f.deg * 10) / 10 + "°"; font-size: 34px; font-weight: 600; color: Look.ink; }
+                    Label { text: "Travel, open to closed"; } Bar { value: (f.deg - root.open-deg) / (root.close-deg - root.open-deg); }
+                    Label { text: "Motor effort " + round(abs(f.load) * 100) + "%"; } Bar { value: abs(f.load); tint: abs(f.load) > 0.5 ? Look.red : Look.blue; }
+                    Label { text: round(f.temp) + " °C   " + round(f.amps * 100) / 100 + " A"; }
+                    Label { text: "Move to " + round(root.goals[i]) + "°"; }
+                    Slider { enabled: root.on; minimum: root.open-deg; maximum: root.close-deg; value: root.goals[i]; changed(v) => { root.goals[i] = v; root.move(i, v); } }
+                }
+            }
+        }
+        HorizontalLayout { alignment: space-between; Label { text: "Space or Esc also stops. Stopping turns the motors off, so a held object can fall."; vertical-alignment: center; } Label { text: "Made with Slint"; vertical-alignment: center; } }
+    } }
+}

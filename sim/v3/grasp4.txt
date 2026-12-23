@@ -1,0 +1,13 @@
+3 fingers all held 24 / 24 pull-out N 12.4 lost at 2 N sideways 0
+4 fingers all held 24 / 24 pull-out N 16.3 lost at 2 N sideways 1
+3 fingers one missing held 10 / 24 pull-out N 2.8 lost at 2 N sideways 1
+4 fingers one missing held 19 / 24 pull-out N 6.7 lost at 2 N sideways 8
+ball 30 mm               3:14.4 4:18.2
+ball 40 mm               3:13.9 4:18.5
+ball 54 mm               3:12.6 4:17.2
+ball 66 mm               3:8.2 4:13.3
+can 50 x 80 mm           3:19.9 4:10.9
+rod 25 mm, across        3:8.4 4:24.5
+cube 40 mm               3:15.1 4:11.1
+flat box 60 x 40 x 20    3:6.6 4:16.3
+time 4

@@ -1,5 +1,5 @@
 """
-Palm-down continuous z-rotation task for the extraHand hand (CORL plan §3), gymnasium API.
+Palm-down continuous z-rotation task for the extraHand hand, gymnasium API.
 
   env = ExtraHandRotateEnv(cfg="A6")      # any of A6 / A4 / A3 / A2 / A1
   obs, info = env.reset(seed=0); obs, r, terminated, truncated, info = env.step(env.action_space.sample())

@@ -1,4 +1,4 @@
-mujoco>=3.2
+mujoco>=4.0.1
 numpy
 matplotlib
 gymnasium
@@ -6,3 +6,4 @@ trimesh
 manifold3d
 scipy
 stable-baselines3   # optional: PPO smoke test (pulls in torch)
+eclipse-zenoh==1.10.2   # live twin (control/sim/twin.py)

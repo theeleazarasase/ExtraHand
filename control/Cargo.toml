@@ -1,0 +1,33 @@
+[workspace]
+members = ["hand-core", "hand-node", "hand-ui"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace.dependencies]
+hand-core = { path = "hand-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.9"
+toml_edit = "0.23"
+anyhow = "1"
+zenoh = { version = "1.10", default-features = false, features = ["transport_tcp"] }
+rustypot = "1.16"
+serialport = "4"
+clap = { version = "4", features = ["derive"] }
+ctrlc = { version = "3", features = ["termination"] }
+slint = "1.19"
+slint-build = "1.19"
+hand-node = { path = "hand-node" }
+
+# small builds: this Mac is short on disk space
+[profile.dev]
+debug = 0
+incremental = false
+opt-level = 1
+[profile.release]
+debug = 0
+strip = true

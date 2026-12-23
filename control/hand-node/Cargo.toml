@@ -1,0 +1,17 @@
+[package]
+name = "hand-node"
+description = "hand-driver (the only program that talks to the servos) and hand-task (runs saved steps), linked by Zenoh"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+hand-core.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+zenoh.workspace = true
+rustypot.workspace = true
+serialport.workspace = true
+clap.workspace = true
+ctrlc.workspace = true
+toml_edit.workspace = true

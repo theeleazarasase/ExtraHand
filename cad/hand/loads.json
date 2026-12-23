@@ -1,0 +1,33 @@
+{
+ "peak_servo_torque": 0.5867730233347728,
+ "servo_rated": 0.98,
+ "servo_stall": 2.94,
+ "link_force": 113.04525628005604,
+ "coupler_force": 57.9388391114938,
+ "horn_screw_bending": 228.15277894544712,
+ "link_tension": 11.666177118684832,
+ "coupler_tension": 6.963802777823774,
+ "coupler_pin_bending": 33.879565260990645,
+ "pin_K_bearing_petg": 12.827830499864515,
+ "tongue_pin_petg": 14.194121464428457,
+ "tongue_bending": 8.555555555555555,
+ "proximal_play_deg": 0.7958296458283332,
+ "distal_play_deg": 1.7510246774379423,
+ "tip_play_mm": 2.1808279150485133,
+ "tip_force_at_rated": 12.25,
+ "tip_force_end_20pct": 5.081729280064211,
+ "tip_force_sensor_20pct": 6.884847728522225,
+ "coupling_error": 1.2196150790073084,
+ "tendon_loss_0deg_mu0.10_0.20": [
+  0.034,
+  0.067
+ ],
+ "tendon_loss_30deg_mu0.10_0.20": [
+  0.13,
+  0.244
+ ],
+ "tendon_loss_68deg_mu0.10_0.20": [
+  0.238,
+  0.42
+ ]
+}

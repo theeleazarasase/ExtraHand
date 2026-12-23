@@ -63,13 +63,13 @@ if __name__ == "__main__":
     imB = scene(B, camB, os.path.join(pv.OUT, "fig_b"))
     a = math.radians(90)                                       # label the station at 90 deg (front-ish in this view)
     st = lambda x, y, z: (x * math.cos(a) - y * math.sin(a) + p["BASE_R"] * math.cos(a), x * math.sin(a) + y * math.cos(a) + p["BASE_R"] * math.sin(a), z)
-    L = dict(xh=p["R_HORN"] - p["BASE_R"], zm=p["Z_P_TOP"] + p["SPOOL_W"] / 2)
+    L = pv.geo.drive_layout(G)
     labels = [("finger: 45 + 35 mm links,\nsilicone pads, one tendon", st(0, 0, 28), (0.80, 0.86)),
               ("sector gear on the\nswivel shaft (m0.5)", st(0, 0, -8.5), (0.86, 0.52)),
               ("swivel servo + pinion\n(tier S, 3 x XL330)", st(L["xh"], 0, -30), (0.03, 0.58)),
-              ("spool + idler: tendon\nturns to the spool", st(L["xh"], 5, L["zm"]), (0.03, 0.42)),
+              ("ratchet spool + idler;\ntendon coupler above", st(L["xh"], 5, L["zm"]), (0.03, 0.42)),
               ("flexion servo\n(tier P, 3 x XL330)", st(L["xh"], 5, -78), (0.03, 0.26)),
-              ("cartridge frame\n(swappable, A6 shown)", (36, -10, -60), (0.86, 0.32)),
+              ("cartridge frame\n(A6 shown; A4, A3, A1 swap in)", (36, -10, -60), (0.86, 0.32)),
               ("ISO 9409-1-50 mount\n(arm tool flange)", (0, -30, -104), (0.86, 0.12))]
 
     fig, axs = plt.subplots(1, 2, figsize=(12, 6.2), dpi=170)

@@ -1,0 +1,67 @@
+[
+ {
+  "plate": 1,
+  "plate_name": "Two-rib fingertip pads x4 and one flat pad (TPU 95A)",
+  "name": "pad_rib_1",
+  "extents_mm": [
+   14.0,
+   5.9,
+   21.4
+  ],
+  "walls": 4,
+  "infill_pct": 30,
+  "overhang_mm2": 29
+ },
+ {
+  "plate": 1,
+  "plate_name": "Two-rib fingertip pads x4 and one flat pad (TPU 95A)",
+  "name": "pad_rib_2",
+  "extents_mm": [
+   14.0,
+   5.9,
+   21.4
+  ],
+  "walls": 4,
+  "infill_pct": 30,
+  "overhang_mm2": 29
+ },
+ {
+  "plate": 1,
+  "plate_name": "Two-rib fingertip pads x4 and one flat pad (TPU 95A)",
+  "name": "pad_rib_3",
+  "extents_mm": [
+   14.0,
+   5.9,
+   21.4
+  ],
+  "walls": 4,
+  "infill_pct": 30,
+  "overhang_mm2": 29
+ },
+ {
+  "plate": 1,
+  "plate_name": "Two-rib fingertip pads x4 and one flat pad (TPU 95A)",
+  "name": "pad_rib_4",
+  "extents_mm": [
+   14.0,
+   5.9,
+   21.4
+  ],
+  "walls": 4,
+  "infill_pct": 30,
+  "overhang_mm2": 29
+ },
+ {
+  "plate": 1,
+  "plate_name": "Two-rib fingertip pads x4 and one flat pad (TPU 95A)",
+  "name": "pad_dist",
+  "extents_mm": [
+   13.6,
+   6.0,
+   20.3
+  ],
+  "walls": 4,
+  "infill_pct": 30,
+  "overhang_mm2": 14
+ }
+]

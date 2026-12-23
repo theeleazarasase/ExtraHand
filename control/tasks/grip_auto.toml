@@ -1,0 +1,34 @@
+name = "Grip, hold for three seconds, release"
+repeat = 1
+
+[[step]]
+do = "enable"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "wait"
+s = 1.0
+
+[[step]]
+do = "grip"
+
+[[step]]
+do = "expect"
+grip = "holding"
+
+[[step]]
+do = "wait"
+s = 3.0
+expect = "holding"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "wait"
+s = 1.0
+
+[[step]]
+do = "stop"

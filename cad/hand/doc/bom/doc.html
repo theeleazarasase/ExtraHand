@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><title>extraHand bill of materials</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/aaaakshat/cm-web-fonts@latest/fonts.css"><style>
+@page{size:letter;margin:12mm 12.5mm 12mm}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+*{box-sizing:border-box}
+body{margin:0;font:10.2pt/1.45 "Computer Modern Serif","CMU Serif",serif;color:#1d1d1f;background:#fff;text-rendering:optimizeLegibility}
+h1{font:700 27pt/1.05 "Computer Modern Serif",serif;margin:4px 0 2px}
+.sub{font-style:italic;font-size:12.6pt;color:#3d4350;margin:0 0 10px}
+h2{font:700 15pt/1.2 "Computer Modern Serif",serif;margin:10px 0 6px;break-after:avoid}
+h3{font:700 11pt/1.25 "Computer Modern Serif",serif;margin:9px 0 4px;break-after:avoid}
+p{margin:0 0 6px}
+b,strong{font-weight:700}
+.pg{break-before:page}
+.lead{font-size:11pt;color:#24282f}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.kick,.part{display:inline-block;font:600 8.2pt/1 system-ui,-apple-system,sans-serif;letter-spacing:.02em;padding:5px 11px;border-radius:999px;
+ background:linear-gradient(180deg,#ffffff,#e9eff8);border:.6pt solid rgba(43,74,122,.22);box-shadow:0 2px 6px rgba(30,50,90,.10),inset 0 1px 0 #fff;color:#2b4a7a;margin:0 6px 6px 0}
+.part.a{color:#0a5ad6;border-color:rgba(10,108,255,.35);background:linear-gradient(180deg,#fff,#e6f0ff)}
+.part.b{color:#3f5a1f;border-color:rgba(75,90,46,.35);background:linear-gradient(180deg,#fff,#edf3e6)}
+.glass,.call,.ph{border-radius:14px;background:linear-gradient(165deg,rgba(255,255,255,1),rgba(237,242,249,.95));border:.75pt solid #fff;
+ box-shadow:0 0 0 .6pt rgba(30,50,90,.17),0 5px 14px rgba(30,50,90,.10),inset 0 1px 0 #fff}
+.call{padding:8px 12px 7px;margin:8px 0;break-inside:avoid}
+.call b.t{display:block;font:650 8.9pt/1.3 system-ui,-apple-system,sans-serif;letter-spacing:.01em;margin-bottom:3px;color:#1f3c66}
+.call.red{background:linear-gradient(165deg,#fff,rgba(253,236,236,.95));box-shadow:0 0 0 .6pt rgba(198,40,40,.32),0 5px 14px rgba(120,30,30,.09),inset 0 1px 0 #fff}
+.call.red b.t{color:#a32020}
+.call.amb{background:linear-gradient(165deg,#fff,rgba(253,245,226,.95));box-shadow:0 0 0 .6pt rgba(190,130,0,.35),0 5px 14px rgba(120,80,0,.08),inset 0 1px 0 #fff}
+.call.amb b.t{color:#8a5a00}
+.call.tl{background:linear-gradient(165deg,#fff,rgba(226,245,242,.95));box-shadow:0 0 0 .6pt rgba(15,148,136,.35),0 5px 14px rgba(10,90,80,.08),inset 0 1px 0 #fff}
+.call.tl b.t{color:#0b6e65}
+.call.bl b.t{color:#0a5ad6}
+.call.pl b.t{color:#8a2a78}
+ul,ol{margin:2px 0 4px;padding-left:17px}li{margin:1.5px 0}
+figure{margin:6px 0 8px;break-inside:avoid}
+.ph{padding:7px}
+figcaption{font-size:8.9pt;color:#3d4350;margin:5px 4px 1px;line-height:1.35}
+figcaption b{font:650 8.4pt system-ui,-apple-system,sans-serif;color:#1f3c66}
+img,svg{max-width:100%;display:block}
+.tbl{border-radius:12px;overflow:hidden;margin:5px 0 9px;box-shadow:0 0 0 .6pt rgba(30,50,90,.18),0 4px 12px rgba(30,50,90,.08);break-inside:avoid}
+table{width:100%;border-collapse:collapse;font-size:9.1pt;line-height:1.3}
+th{text-align:left;font:650 7.8pt/1.25 system-ui,-apple-system,sans-serif;color:#33445f;letter-spacing:.02em;background:linear-gradient(180deg,#f8fafd,#e8eef7);padding:5px 6px;border-bottom:.6pt solid rgba(30,50,90,.18)}
+td{padding:3.6px 6px;vertical-align:top;border-bottom:.5pt solid #e4e8ef;background:#fff}
+tr:last-child td{border-bottom:none}
+tr{break-inside:avoid}
+.bx{display:inline-block;width:10px;height:10px;border:1.2px solid #333;border-radius:3px;vertical-align:-1px}
+.sw{display:inline-block;width:20px;height:7px;border-radius:4px;vertical-align:1px;margin-right:4px}
+.step{display:grid;grid-template-columns:30px 1fr;gap:8px;margin:7px 0;break-inside:avoid}
+.step .n{width:24px;height:24px;border-radius:12px;font:700 11pt/24px system-ui,-apple-system,sans-serif;color:#1f3c66;text-align:center;
+ background:linear-gradient(180deg,#fff,#e6edf8);box-shadow:0 0 0 .6pt rgba(30,50,90,.22),0 2px 5px rgba(30,50,90,.12),inset 0 1px 0 #fff}
+.why{color:#4a505c;font-size:9.2pt;font-style:italic}
+.small{font-size:8.9pt;color:#4a505c}
+code{font-family:"Computer Modern Typewriter",ui-monospace,Menlo,monospace;font-size:9.2pt;background:rgba(43,74,122,.07);padding:0 3px;border-radius:4px}
+.ui{font-family:system-ui,-apple-system,sans-serif}
+.cols{column-count:2;column-gap:14px}
+
+.fig{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 .6pt rgba(30,50,90,.2),0 5px 14px rgba(30,50,90,.12)}.fig img{display:block;width:100%}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}.lab{position:absolute;transform:translateY(-50%);font:600 7.6pt/1.2 system-ui,-apple-system,sans-serif;color:#1b1d21;padding:4px 9px;border-radius:999px;
+background:linear-gradient(165deg,rgba(255,255,255,.9),rgba(255,255,255,.6));border:.6pt solid rgba(40,45,55,.28);white-space:nowrap}
+.win{color:#0b6e65;font-weight:700}td.n,th.n{text-align:right;white-space:nowrap}figure{break-inside:avoid}h2{break-after:avoid}
+.dia text{font:600 11px system-ui,-apple-system,sans-serif;fill:#1b1d21}.dia .s{font-weight:500;font-size:9.4px;fill:#4a505a}
+td a{color:#0a5ad6;text-decoration:none} tr.sum td{font-weight:700;border-top:1pt solid #8a94a6} table{break-inside:avoid}</style></head><body><span class="kick">extraHand &#183; Amazon bill of materials &#183; December 22, 2026</span><h1>What to buy</h1><p class="sub">One order for V2 and V3, then the extras for 12 V and V4T</p>
+<h2>Buy now: V2 and V3</h2><div class="tbl"><table><tr><th>Item</th><th>Buy</th><th>Cost</th><th>Amazon listing</th></tr><tr><td>MR63ZZ bearings, 10-pack (finger joints)</td><td>2</td><td>$15.74</td><td><a href="https://www.amazon.com/dp/B07CLJCPWK">Hilitand B07CLJCPWK</a></td></tr><tr><td>MR83ZZ bearings, 10-pack (cranks and links)</td><td>1</td><td>$7.99</td><td><a href="https://www.amazon.com/dp/B00ZHSR80U">JIUWU B00ZHSR80U</a></td></tr><tr><td>Dowel pin kit, 304 stainless, 200 pieces</td><td>2</td><td>$19.98</td><td>Juvielich, M2 to M5 assortment</td></tr><tr><td>M2.5 button head screw and nut kit, 280 pieces</td><td>1</td><td>$9.99</td><td><a href="https://www.amazon.com/dp/B09CPDVYB7">binifiMux B09CPDVYB7</a></td></tr><tr><td>M4x60 socket screws, 30-pack (center)</td><td>1</td><td>$8.49</td><td>BNUOK, 304 stainless</td></tr><tr><td>Crank spacers, 3.1 x 5 x 2.5 mm, 10-pack</td><td>1</td><td>Check</td><td><a href="https://www.amazon.com/dp/B0CQF89S1G">PATIKIL B0CQF89S1G</a></td></tr><tr class="sum"><td>Total, plus the spacers</td><td></td><td>$62.19</td><td></td></tr></table></div>
+<p class="small">Before tax. Prices are from December 22, 2026. "Check" means the price still has to be confirmed on the listing.</p>
+<h2>Buy later: 12 V</h2><div class="tbl"><table><tr><th>Item</th><th>Buy</th><th>Cost</th><th>Amazon listing</th></tr><tr><td>STS3215 12 V servos, 2-pack</td><td>1</td><td>$48.99</td><td><a href="https://www.amazon.com/dp/B0FMXVR77Y">FEETECH B0FMXVR77Y</a> *</td></tr><tr><td>12 V 5 A supply with wiring terminal</td><td>1</td><td>Check</td><td><a href="https://www.amazon.com/dp/B0G48KZQH1"> B0G48KZQH1</a></td></tr><tr><td>Rocker switches with leads, 10-pack</td><td>1</td><td>Check</td><td><a href="https://www.amazon.com/dp/B0GW7CYYJL">DAESENN B0GW7CYYJL</a></td></tr><tr><td>Fuse holders with 5 A fuses, 5-pack</td><td>1</td><td>Check</td><td><a href="https://www.amazon.com/dp/B0DT4NCD5V">SIM&amp;NAT B0DT4NCD5V</a></td></tr></table></div>
+<h2>Buy later: V4T</h2><div class="tbl"><table><tr><th>Item</th><th>Buy</th><th>Cost</th><th>Amazon listing</th></tr><tr><td>STS3215 12 V servos, one more 2-pack</td><td>1</td><td>$48.99</td><td><a href="https://www.amazon.com/dp/B0FMXVR77Y">FEETECH B0FMXVR77Y</a> *</td></tr><tr><td>6806-2RS bearings, 30x42x7 mm, 2-pack</td><td>1</td><td>Check</td><td><a href="https://www.amazon.com/dp/B07TV2HVZ3">uxcell B07TV2HVZ3</a></td></tr><tr><td>6701-2RS bearings, 12x18x4 mm, 10-pack</td><td>1</td><td>Check</td><td><a href="https://www.amazon.com/dp/B082PQ8DC2">uxcell B082PQ8DC2</a></td></tr><tr><td>M4x70 socket screws, 30-pack</td><td>1</td><td>$7.64</td><td>BNUOK, same listing as the M4x60</td></tr><tr><td>M3x14 socket screws, 20-pack</td><td>1</td><td>Check</td><td><a href="https://www.amazon.com/dp/B0GFVTPJDV"> B0GFVTPJDV</a></td></tr><tr><td>M3x16 countersunk screws, 80-pack</td><td>1</td><td>Check</td><td><a href="https://www.amazon.com/dp/B09Y5NQC54">METALLIXITY B09Y5NQC54</a></td></tr></table></div>
+<p class="small">* Approximate price; confirm it on the listing.</p>
+<h2>Already on hand</h2>
+<div class="tbl"><table><tr><th>Item</th><th>Note</th></tr><tr><td>7.4 V STS3215 servos, 12</td><td>V2 needs three loose ones marked C001</td></tr><tr><td>12 V STS3215 servos, 2</td><td>With one 2-pack they make the four that V3 needs</td></tr><tr><td>Servo cables</td><td>One 15 cm cable per servo</td></tr><tr><td>Waveshare servo boards, 4</td><td>One runs any of the hands</td></tr><tr><td>Bench supply, M3 screw kits, M4 nuts, PETG</td><td></td></tr><tr><td>TPU</td><td>The pads are designed for 95A</td></tr></table></div>
+<div class="pg"></div><h2>Where each pin and screw goes</h2>
+<div class="tbl"><table><tr><th>Size</th><th class=n>V2</th><th class=n>V3</th><th class=n>V4T</th><th>Where</th><th>From</th></tr><tr><td>Dowel 3x16 mm</td><td class=n>9</td><td class=n>12</td><td class=n>12</td><td>Finger joints</td><td>Dowel kits</td></tr><tr><td>Dowel 3x10 mm</td><td class=n>3</td><td class=n>4</td><td class=n>4</td><td>Fingertip link</td><td>Dowel kits</td></tr><tr><td>Dowel 3x8 mm</td><td class=n>3</td><td class=n>4</td><td class=n>4</td><td>Fingertip link</td><td>Dowel kits</td></tr><tr><td>M2.5x14 and nut</td><td class=n>6</td><td class=n>8</td><td class=n>8</td><td>Finger halves</td><td>M2.5 kit</td></tr><tr><td>M2.5x6</td><td class=n>3</td><td class=n>4</td><td class=n>4</td><td>Motor housings</td><td>M2.5 kit. Never longer</td></tr><tr><td>M2.5x12</td><td class=n>4</td><td class=n>4</td><td class=n>4</td><td>Dock lid</td><td>M2.5 kit</td></tr><tr><td>M2.5x4 or x6</td><td class=n>4</td><td class=n>4</td><td class=n>4</td><td>Servo board</td><td>M2.5 kit</td></tr><tr><td>M3x8</td><td class=n>3</td><td class=n>4</td><td class=n>4</td><td>Cranks</td><td>M3 kit. Never longer</td></tr><tr><td>M3x6 and nut</td><td class=n>6</td><td class=n>8</td><td class=n>8</td><td>Palm</td><td>M3 kit</td></tr><tr><td>M4x60 and nut</td><td class=n>1</td><td class=n>1</td><td class=n></td><td>Center</td><td>BNUOK</td></tr><tr><td>M4x70 and nut</td><td class=n></td><td class=n></td><td class=n>1</td><td>Center</td><td>BNUOK</td></tr><tr><td>M3x20 and nut</td><td class=n></td><td class=n></td><td class=n>4</td><td>Motor 5</td><td>M3 kit</td></tr><tr><td>M3x14 and nut</td><td class=n></td><td class=n></td><td class=n>4</td><td>Floor to shell</td><td>V4T list</td></tr><tr><td>M3x16 countersunk</td><td class=n></td><td class=n></td><td class=n>4</td><td>Tube to floor</td><td>V4T list</td></tr></table></div>
+<h2>7.4 V or 12 V</h2><ul><li><b>7.4 V is enough to start.</b> The simulation caps each finger motor at 0.44 N&#183;m. The 7.4 V servo is rated for 0.49 N&#183;m, the 12 V one for 0.98 N&#183;m.</li>
+<li><b>Never mix them on one supply.</b> 12 V will damage a 7.4 V servo.</li><li><b>Bench setting for 7.4 V:</b> 7.4 V with a 3 A limit, and a 23% torque limit on each servo.</li></ul>
+<h2>Check when the parts arrive</h2><ul><li><b>Crank spacers.</b> Bevel the end that touches the bearing, so it presses only on the inner ring. At 2.5 mm they sit 0.1 mm over the drawing, inside the 0.25 mm side gap.</li><li><b>M2.5 button heads.</b> They are a close fit in the 4.8 mm recesses. Try one in the first print.</li><li><b>Servo mounting screws.</b> The holes are 2.3 mm. Try the screws packed with the servos first.</li><li><b>Screw lengths</b> come from the CAD and have not been tried in a print.</li></ul></body></html>

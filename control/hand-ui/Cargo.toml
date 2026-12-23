@@ -1,0 +1,20 @@
+[package]
+name = "hand-ui"
+description = "Slint control screen for extraHand"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+[dependencies]
+hand-core.workspace = true
+hand-node.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+slint.workspace = true
+zenoh.workspace = true
+
+[build-dependencies]
+slint-build.workspace = true

@@ -1,0 +1,46 @@
+# Real hand. zero_deg, sign and calibrated are filled in by: hand-driver calibrate
+name = "v3"
+
+[limits]
+open_deg = -20.0
+close_deg = 54.0
+speed_deg_s = 45.0       # the torque limit below also limits speed, to about 60 deg/s
+max_speed_deg_s = 220.0
+torque_nm = 0.4375      # same cap as the grasp simulations
+stall_nm = 1.91         # 7.4 V STS3215, seller's figure (19.5 kg cm). Not measured yet
+temp_warn_c = 55.0
+temp_stop_c = 65.0
+volt_min = 6.0
+volt_max = 8.6
+
+[grip]
+gap_deg = 3.0
+still_deg_s = 6.0
+settle_s = 0.15
+empty_deg = 14.1         # fingertips meet here with nothing between them (simulated: measure it on the real hand)
+margin_deg = 1.5
+min_fingers = 2
+
+[[finger]]
+id = 1
+zero_deg = 0.0
+sign = 1.0
+calibrated = false
+
+[[finger]]
+id = 2
+zero_deg = 0.0
+sign = 1.0
+calibrated = false
+
+[[finger]]
+id = 3
+zero_deg = 0.0
+sign = 1.0
+calibrated = false
+
+[[finger]]
+id = 4
+zero_deg = 0.0
+sign = 1.0
+calibrated = false

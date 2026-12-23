@@ -1,5 +1,5 @@
 """
-extraHand hand — parametric MuJoCo model (docs/CORL_PLATFORM_PLAN.md §2).
+extraHand hand — parametric MuJoCo model (design details in sim/README.md).
 
 Three identical fingers at 120° on a Ø80 mm palm, no thumb. Per finger:
   swivel  (rotation about the palm normal at the finger base, ±40°)
@@ -111,7 +111,7 @@ CONFIGS = {
     # hardware build: linkage fingers on three STS3215 servos
     "L3S": dict(motors=3, kind="linkage",      tendons=[],                     swivel="locked"),
 }
-BASE = ("A6", "A4", "A3", "A2", "A1")   # the cartridge ladder of the plan
+BASE = ("A6", "A4", "A3", "A2", "A1")   # the cartridge ladder
 kind_of = lambda cfg: CONFIGS[cfg].get("kind", "tendon")
 
 

@@ -1,0 +1,26 @@
+name = "Grip and release"
+repeat = 1
+
+[[step]]
+do = "enable"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "ask"
+text = "Put an object between the fingers, then press Enter"
+
+[[step]]
+do = "grip"
+
+[[step]]
+do = "expect"
+grip = "holding"
+
+[[step]]
+do = "ask"
+text = "Move the hand to where the object goes, then press Enter to let go"
+
+[[step]]
+do = "open"

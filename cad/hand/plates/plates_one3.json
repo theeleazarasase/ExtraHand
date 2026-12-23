@@ -1,0 +1,210 @@
+[
+ {
+  "plate": 1,
+  "plate_name": "First cartridge and fit coupon",
+  "name": "pod",
+  "extents_mm": [
+   57.4,
+   32.6,
+   50.6
+  ],
+  "walls": 4,
+  "infill_pct": 30,
+  "overhang_mm2": 1388
+ },
+ {
+  "plate": 1,
+  "plate_name": "First cartridge and fit coupon",
+  "name": "prox_n",
+  "extents_mm": [
+   61.6,
+   17.7,
+   11.6
+  ],
+  "walls": 5,
+  "infill_pct": 60,
+  "overhang_mm2": 289
+ },
+ {
+  "plate": 1,
+  "plate_name": "First cartridge and fit coupon",
+  "name": "prox_p",
+  "extents_mm": [
+   61.6,
+   17.7,
+   6.7
+  ],
+  "walls": 5,
+  "infill_pct": 60,
+  "overhang_mm2": 24
+ },
+ {
+  "plate": 1,
+  "plate_name": "First cartridge and fit coupon",
+  "name": "dist",
+  "extents_mm": [
+   40.2,
+   17.4,
+   18.2
+  ],
+  "walls": 5,
+  "infill_pct": 60,
+  "overhang_mm2": 280
+ },
+ {
+  "plate": 1,
+  "plate_name": "First cartridge and fit coupon",
+  "name": "carrier",
+  "extents_mm": [
+   38.4,
+   77.3,
+   19.2
+  ],
+  "walls": 6,
+  "infill_pct": 60,
+  "overhang_mm2": 145
+ },
+ {
+  "plate": 1,
+  "plate_name": "First cartridge and fit coupon",
+  "name": "link_1",
+  "extents_mm": [
+   47.4,
+   11.6,
+   3.0
+  ],
+  "walls": 6,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 1,
+  "plate_name": "First cartridge and fit coupon",
+  "name": "link_2",
+  "extents_mm": [
+   47.4,
+   11.6,
+   3.0
+  ],
+  "walls": 6,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 1,
+  "plate_name": "First cartridge and fit coupon",
+  "name": "coupler_1",
+  "extents_mm": [
+   50.2,
+   6.5,
+   2.6
+  ],
+  "walls": 6,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 1,
+  "plate_name": "First cartridge and fit coupon",
+  "name": "coupler_2",
+  "extents_mm": [
+   6.5,
+   50.2,
+   2.6
+  ],
+  "walls": 6,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 1,
+  "plate_name": "First cartridge and fit coupon",
+  "name": "cap_1",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 1,
+  "plate_name": "First cartridge and fit coupon",
+  "name": "cap_2",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 1,
+  "plate_name": "First cartridge and fit coupon",
+  "name": "cap_3",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 1,
+  "plate_name": "First cartridge and fit coupon",
+  "name": "cap_4",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 1,
+  "plate_name": "First cartridge and fit coupon",
+  "name": "cap_5",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 1,
+  "plate_name": "First cartridge and fit coupon",
+  "name": "badge1",
+  "extents_mm": [
+   18.3,
+   21.1,
+   5.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 286
+ },
+ {
+  "plate": 1,
+  "plate_name": "First cartridge and fit coupon",
+  "name": "coupon",
+  "extents_mm": [
+   44.0,
+   92.0,
+   5.0
+  ],
+  "walls": 5,
+  "infill_pct": 60,
+  "overhang_mm2": 0
+ }
+]

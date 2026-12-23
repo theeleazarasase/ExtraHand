@@ -1,0 +1,132 @@
+[
+ {
+  "plate": 1,
+  "plate_name": "V4T fixed frame and motor cover (black)",
+  "name": "palm_b",
+  "extents_mm": [
+   99.5,
+   26.8,
+   57.2
+  ],
+  "walls": 5,
+  "infill_pct": 40,
+  "overhang_mm2": 307
+ },
+ {
+  "plate": 1,
+  "plate_name": "V4T fixed frame and motor cover (black)",
+  "name": "floor_b",
+  "extents_mm": [
+   80.7,
+   52.6,
+   8.7
+  ],
+  "walls": 5,
+  "infill_pct": 50,
+  "overhang_mm2": 103
+ },
+ {
+  "plate": 1,
+  "plate_name": "V4T fixed frame and motor cover (black)",
+  "name": "shell",
+  "extents_mm": [
+   77.0,
+   77.0,
+   13.4
+  ],
+  "walls": 5,
+  "infill_pct": 40,
+  "overhang_mm2": 363
+ },
+ {
+  "plate": 1,
+  "plate_name": "V4T fixed frame and motor cover (black)",
+  "name": "tail",
+  "extents_mm": [
+   77.1,
+   77.9,
+   55.7
+  ],
+  "walls": 4,
+  "infill_pct": 25,
+  "overhang_mm2": 3923
+ },
+ {
+  "plate": 2,
+  "plate_name": "V4T moving cradle and drive (silver)",
+  "name": "palm_a",
+  "extents_mm": [
+   99.7,
+   26.0,
+   70.0
+  ],
+  "walls": 5,
+  "infill_pct": 50,
+  "overhang_mm2": 1025
+ },
+ {
+  "plate": 2,
+  "plate_name": "V4T moving cradle and drive (silver)",
+  "name": "base_a",
+  "extents_mm": [
+   80.7,
+   53.3,
+   22.0
+  ],
+  "walls": 6,
+  "infill_pct": 50,
+  "overhang_mm2": 2543
+ },
+ {
+  "plate": 2,
+  "plate_name": "V4T moving cradle and drive (silver)",
+  "name": "plate5",
+  "extents_mm": [
+   78.6,
+   78.6,
+   5.6
+  ],
+  "walls": 5,
+  "infill_pct": 40,
+  "overhang_mm2": 379
+ },
+ {
+  "plate": 2,
+  "plate_name": "V4T moving cradle and drive (silver)",
+  "name": "keeper",
+  "extents_mm": [
+   33.2,
+   33.2,
+   10.5
+  ],
+  "walls": 6,
+  "infill_pct": 100,
+  "overhang_mm2": 348
+ },
+ {
+  "plate": 2,
+  "plate_name": "V4T moving cradle and drive (silver)",
+  "name": "horn5",
+  "extents_mm": [
+   20.8,
+   20.8,
+   6.6
+  ],
+  "walls": 6,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 2,
+  "plate_name": "V4T moving cradle and drive (silver)",
+  "name": "badge5",
+  "extents_mm": [
+   18.3,
+   21.1,
+   5.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 286
+ }
+]

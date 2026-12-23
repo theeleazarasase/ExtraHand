@@ -1,11 +1,12 @@
 # extraHand simulation (MuJoCo)
 
-The hand was called TriGait while this simulation was written; it is now extraHand everywhere.
-Moved here from `hand_ablation/` of the Underactuated_Hand_MuJoCo project. The plan is `../docs/CORL_PLATFORM_PLAN.md`; the proofs are in `../docs/PROOFS.md`.
+> The current hands are simulated in `v2/`, `v3/` and `video/`, and the live twin is in [`../control`](../control/README.md). This page covers the earlier actuation study.
 
-The new hand from `../docs/CORL_PLATFORM_PLAN.md`: three identical fingers at 120° on a Ø80 mm palm (the CAD grew it to Ø86; the simulated palm disc does not affect contact),
+The proofs behind the rank test are in `../docs/PROOFS.md`.
+
+The hand has three identical fingers at 120° on a Ø80 mm palm (the CAD grew it to Ø86; the simulated palm disc does not affect contact),
 each with a ±40° base swivel and two flexion joints (45 / 35 mm links) curled by one tendon with
-elastic return. The tendon model is the one from the Yale Model O twin (`twin.py` in the original `hand_ablation/` study). Five actuation cartridges change
+elastic return. The tendon model is the one from the Yale Model O twin (a separate project). Five actuation cartridges change
 **only** the tendon/actuator coupling; every configuration has the same bodies, joints and qpos layout.
 
 ![extraHand in each configuration](extrahand.png)
@@ -13,7 +14,7 @@ elastic return. The tendon model is the one from the Yale Model O twin (`twin.py
 | File | What it does |
 |---|---|
 | `extrahand.py` | Parametric generator. `build(cfg)` returns MJCF for the ladder `A6/A4/A3/A2/A1` and the extended candidates `A9/A6d/A4c/H3/C1`; running it writes `models/extrahand_*.xml`. Geometry, spring/tendon and mechanism constants are named at the top. `Drive` maps actions to controls and holds the rules MJCF cannot express (A4c clutches, C1 camshaft). |
-| `extrahand_rank.py` | The §4.1 rank test (docs/PROOFS.md, Proof 2) → `results_extrahand_rank.md/.json` |
+| `extrahand_rank.py` | The rank test (docs/PROOFS.md, Proof 2) → `results_extrahand_rank.md/.json` |
 | `extrahand_env.py` | `ExtraHandRotateEnv(cfg)`: gymnasium env, palm-down continuous rotation about the palm normal |
 | `extrahand_smoke.py` | env checker + fixed policies + 20k-step PPO for A6 and A3 → `results_extrahand_smoke.json` |
 | `extrahand_gaits.py` | scripted-gait screen for all 10 designs (30 s, go = ≥ 0.3 rad/s, no drop) → `results_extrahand_gaits.md/.json`, `extrahand_gaits.png` |
@@ -87,9 +88,8 @@ What this says:
   offset already leaves a 27% residual. The decisive failure is relocation: the ring moves the holding
   pair whenever it moves the third finger, so the third finger can never reset. The rotation is
   therefore bounded by the ±40° swivel range.
-- This **confirms the A4 row of PROOFS.md, for a different reason than the plan gives.** The plan says
-  "zero net torque". A ring gear turns all three swivels the same way, so the net torque is not zero;
-  what blocks continuous rotation is the coupled relocation.
+- This **agrees with the A4 row of PROOFS.md.** A ring gear turns all three swivels the same way, so the
+  net torque is not zero; what blocks continuous rotation is the coupled relocation.
 - **A6** passes both conditions at every grasp tested.
 - **Not modelled:** contacts are assumed to stick. Rolling and sliding gaits are outside the test.
 
@@ -100,7 +100,7 @@ is only its direction.
 
 Rotation is scored as **twist**: the rotation about the palm normal from the swing-twist split of the
 object's orientation change. The first version integrated ω·n_palm, which also counts a tumbling
-object (see "Gaps" below). **Go** needs |twist rate| ≥ 0.3 rad/s over 30 s, no drop, and the object's
+object (see "Corrections and known limits" below). **Go** needs |twist rate| ≥ 0.3 rad/s over 30 s, no drop, and the object's
 axis within 20° of the palm normal (95th percentile). The best steady gait is then re-run from 4 more
 random start offsets.
 
@@ -160,8 +160,7 @@ so the PPO column used the old 37-value observation; rerun it with stable-baseli
 
 The reward has the right sign and scale, and holding gives exactly 0. With the open rest pose,
 random tendon commands drop the sphere, so the drop penalty is exercised. The 20k-step PPO run only
-shows that the training loop works; a real policy needs on the order of 10⁸ steps (MJX on a GPU, per
-the plan).
+shows that the training loop works; a real policy needs on the order of 10⁸ steps (MJX on a GPU).
 
 **Sensitivity** (`extrahand_sensitivity.py`). Each design's best steady gait, one modelling change at a
 time, 3 starts each: mean twist rate in rad/s, and how many starts meet Go.
@@ -182,7 +181,7 @@ time, 3 starts each: mean twist rate in rad/s, and how many starts meet Go.
   but tips past 20°. Its scripted gait does not control the object; a learned policy may.
 - **The no-go designs stay no-go** under every change.
 
-**Gaps found in the original simulation** (2026-10-21):
+**Corrections and known limits** (2026-10-21):
 1. **The rotation metric counted tumbling.** ∫ω·n_palm rewards an object that rolls over; it made A9 look
    2.3× faster than A6 and gave A3 a go. Fixed: twist + tilt + drift, Go needs tilt95 ≤ 20°.
 2. **Touch observations were not touch.** The env indexed `sensordata` by sensor id instead of address,
@@ -193,7 +192,7 @@ time, 3 starts each: mean twist rate in rad/s, and how many starts meet Go.
    uses pad-sized sites on the distal and proximal links (6 values; the observation grows from 37 to 40).
 4. **Torsional friction is too high.** The model's 0.02 m spin-friction length is a 20 mm patch on a
    7.5 mm fingertip; a silicone pad patch is a few mm. A6d's result depends on it. Not changed yet:
-   set it from a pad measurement (see Still to do).
+   set it from a pad measurement (see Next steps).
 5. **One start state per gait.** The screen ranked gaits from a single start; it now re-runs the best
    gait from 4 more offsets, and A6d (1/5) and A9 (2/5) turn out fragile.
 6. **The grasp is enveloping, not fingertip.** Proximal links carry about half the contact force. The
@@ -206,19 +205,18 @@ time, 3 starts each: mean twist rate in rad/s, and how many starts meet Go.
    routing friction beyond joint damping, servo current limits on the tendon motors, and orientations
    other than palm down.
 
-**Still to do:**
+**Next steps:**
 - Measure pad torsional and sliding friction on a real fruit and set `torsion`/`PAD_FRICTION` from it
-  (gap 4); keep pads at μ ≥ 0.8.
+  (item 4); keep pads at μ ≥ 0.8.
 - Train PPO on A6, A4, A3 and A4c to test whether any policy beats the rank-test bound.
 - Use the cylinder and rounded-cube objects (`build(obj="cylinder")` exists; the cube does not).
 - Add domain randomisation.
-- Swap in the Fusion-generated geometry once the CAD exists.
 - System-ID the spring rates, as was done for the Model O.
 
 
 ## L3S: the hardware build, simulated from the CAD (Dec 2026)
 
-`L3S` in `extrahand.py` is the cartridge being built: three linkage fingers on three FEETECH STS3215 servos, with the swivels keyed at 0. It is
+`L3S` in `extrahand.py` is the last cartridge of this study: three linkage fingers on three FEETECH STS3215 servos, with the swivels keyed at 0. It is
 built from the real CAD. `export_l3s_cad.py` exports the parts from `cad/` (`preview.build()`, `linkfinger.py`, the L3S cartridge) into
 `assets/l3s/`:
 - **Real meshes:** the palm shell, mount, cage, servos, cranks, pushers, and each finger's base, links, coupler, slider, rod, drive link, and TPU pads.

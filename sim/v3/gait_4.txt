@@ -1,0 +1,2 @@
+4 random gaits that kept the ball 229 / 900; best worst-cycle turn 20.4 deg; robust pick turns forward in 15 / 21 unseen runs, keeps ball in 15  s per cycle 2.31
+    {'nominal': [12.1, 11.4, 11.4], 'grip 0.7': [10.2, 12.5, 10.6], 'grip 1.1': [-1.0, -1.0, -1.0], 'ball 48 mm': [21.4, 21.6, 21.0], 'ball 60 mm': [1.8, 1.9, 2.0], '110 g': [-1.0, -1.0, -1.0], 'spin 5 mm': [13.8, 12.8, 13.7]} 942 s

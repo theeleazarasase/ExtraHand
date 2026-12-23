@@ -13,7 +13,7 @@ Two necessary conditions, both quasi-static:
 Model: planar finger bases on a circle of radius B, object a sphere of radius
 R centred under the palm, swivel about the palm normal, flexion kept passively
 in contact by tendon tension. Rigid contacts, no rolling. This is a screening
-model, not a proof; see docs/research-pipeline.md.
+model, not a proof.
 
 Run: python3 analysis/gait_feasibility.py
 """

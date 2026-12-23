@@ -1,0 +1,12 @@
+[package]
+name = "hand-core"
+description = "extraHand logic with no hardware or network code: settings, calibration, safety, grip sensing, messages, logs"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+anyhow.workspace = true

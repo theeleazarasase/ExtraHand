@@ -1,5 +1,12 @@
 __pycache__/
 .venv/
+control/target/
+control/logs/
 cad/out/
 *.log
 sim/models/
+cad/hand/renders/
+cad/hand/plates/stl/
+sim/video/stills/
+.DS_Store
+MUJOCO_LOG.TXT

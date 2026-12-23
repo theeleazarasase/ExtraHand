@@ -1,5 +1,5 @@
 """
-Rank test for continuous rotation about the palm normal (CORL plan §4.1, docs/PROOFS.md Proof 2).
+Rank test for continuous rotation about the palm normal (docs/PROOFS.md, Proof 2).
 
 For each configuration the hand grasps a 54 mm sphere palm-down in the MuJoCo twin. At the
 settled grasp, for every holding pair (i, j) with relocating finger k:
@@ -170,7 +170,8 @@ DRIVE = {"tendon": None, "direct": ("9 position servos", "independent"),
          "differential": ("2 tendons / finger, sum", "difference of the 2 tendons"),
          "clutch": ("3 spools", "continuous ring + tension clutches"),
          "helix": ("3 spools", "contact-triggered (tendon, preloaded spring)"),
-         "cam": ("1 camshaft -> 3 tendons", "contact-triggered")}
+         "cam": ("1 camshaft -> 3 tendons", "contact-triggered"),
+         "linkage": ("3 servos, four-bar linkage fingers", "locked")}
 NOTE = {"clutch": " (phase-dependent S)", "helix": " (contact-constrained S)", "cam": " (contact-constrained S)"}
 
 

@@ -1,6 +1,6 @@
 """
 Sampling-based MPC (predictive sampling, as in MuJoCo MPC) for palm-down rotation, scored by twist and tilt.
-Port of Underactuated_Hand_MuJoCo/hand_ablation/trigait_mpc.py to the extraHand env: same horizon, samples,
+Sampling MPC for the extraHand env, with the settings of the earlier Model O study: same horizon, samples,
 noise, replanning, drift and drop terms. Two objectives:
 
   --cost omega   the original: progress = integral of omega . n_palm (also counts tumbling)
@@ -16,7 +16,7 @@ from multiprocessing import Pool
 from extrahand_env import ExtraHandRotateEnv
 from extrahand import CONFIGS
 
-H, KNOTS, N_SAMPLES, SIGMA, REPLAN = 0.6, 4, 16, 0.3, 2      # as trigait_mpc.py
+H, KNOTS, N_SAMPLES, SIGMA, REPLAN = 0.6, 4, 16, 0.3, 2      # as in the Model O study
 W_DRIFT, W_DROP, W_CAP, DROP_PLAN = 2000.0, 100.0, 0.8, 0.02
 SEEDS, GO_RATE, MAX_TILT = (0, 1, 2), 0.3, 20.0
 

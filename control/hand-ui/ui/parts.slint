@@ -1,0 +1,15 @@
+// Shared look: graphite text, clear glass, one blue, red only for stop and trouble.
+export global Look {
+    out property <color> ink: #1d1d1f; out property <color> soft: #545a66; out property <color> blue: #0a5ad6; out property <color> green: #1c8248; out property <color> red: #c62828; out property <color> track: #d0d7e2;
+}
+export component Card inherits Rectangle { background: #ffffffcc; border-radius: 18px; border-width: 1px; border-color: #ffffff; drop-shadow-blur: 18px; drop-shadow-offset-y: 5px; drop-shadow-color: #14203826; }
+export component Key inherits Rectangle {
+    in property <string> text; in property <bool> enabled: true; in property <color> face: #ffffff; in property <color> ink: Look.ink; in property <length> size: 16px; callback clicked;
+    height: 46px; border-radius: 14px; background: ta.pressed ? face.darker(12%) : ta.has-hover ? face.darker(4%) : face; opacity: enabled ? 1 : 0.4; border-width: 1px; border-color: #1e325a22;
+    accessible-role: button; accessible-label: text; accessible-enabled: enabled; accessible-action-default => { if (root.enabled) { root.clicked(); } }
+    Text { text: root.text; color: root.ink; font-size: root.size; font-weight: 600; }
+    ta := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
+}
+export component Bar inherits Rectangle { in property <float> value; in property <color> tint: Look.blue; height: 8px; border-radius: 4px; background: Look.track; Rectangle { x: 0; width: parent.width * clamp(root.value, 0, 1); border-radius: 4px; background: root.tint; } }
+export component Label inherits Text { color: Look.soft; font-size: 13px; }
+

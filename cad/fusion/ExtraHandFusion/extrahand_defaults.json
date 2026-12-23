@@ -6,6 +6,14 @@
   330.0
  ],
  "cartridge": "A6",
+ "cartridges": [
+  "A6",
+  "A4",
+  "A3",
+  "A1",
+  "L3",
+  "L3S"
+ ],
  "parameters": [
   {
    "name": "PALM_D",
@@ -95,7 +103,31 @@
    "name": "PIN_D",
    "expression": "3 mm",
    "unit": "mm",
-   "comment": "joint pin: 3 x 16 mm dowel (arm BOM)"
+   "comment": "joint pin: M3 x 16 socket-head screw + M3 nut (no drilling: holes are sized to use as printed)"
+  },
+  {
+   "name": "PIN_RUN",
+   "expression": "3.5 mm",
+   "unit": "mm",
+   "comment": "running hole in each tongue: the joint turns on the screw"
+  },
+  {
+   "name": "PIN_CLR",
+   "expression": "3.3 mm",
+   "unit": "mm",
+   "comment": "clearance hole in the forks (screw head on the +y fork, nut on the -y fork)"
+  },
+  {
+   "name": "NUT_AF",
+   "expression": "5.7 mm",
+   "unit": "mm",
+   "comment": "M3 nut pocket across flats (nut 5.5 + 0.2)"
+  },
+  {
+   "name": "NUT_T",
+   "expression": "2 mm",
+   "unit": "mm",
+   "comment": "nut pocket depth in a finger fork (the 2.4 mm nut stands 0.4 proud; the fork keeps 1.7 mm)"
   },
   {
    "name": "TENDON_D",
@@ -231,9 +263,9 @@
   },
   {
    "name": "MOUNT_D",
-   "expression": "63 mm",
+   "expression": "PALM_D",
    "unit": "mm",
-   "comment": "mount plate Ø (= arm flange)"
+   "comment": "mount plate Ø: the full palm Ø, so the clamp screws at IF_R sit outside the arm flange (Ø63)"
   },
   {
    "name": "MOUNT_T",
@@ -267,15 +299,33 @@
   },
   {
    "name": "PROX_MIN",
-   "expression": "-23 deg",
+   "expression": "-17 deg",
    "unit": "deg",
-   "comment": "proximal opens past straight (spring rest -17 deg)"
+   "comment": "proximal hard stop (printed tab on the prox tongue lands on the base bridge); the band holds the finger on it at rest = the sim's spring rest, -0.3 rad"
   },
   {
    "name": "FLEX_MAX",
    "expression": "92 deg",
    "unit": "deg",
    "comment": "proximal / distal flexion limit"
+  },
+  {
+   "name": "BAND_X",
+   "expression": "LINK_T / 2 + 4 mm",
+   "unit": "mm",
+   "comment": "outer face of the dorsal anchor bars (band moment arm about 9.5 mm)"
+  },
+  {
+   "name": "BAND_Y",
+   "expression": "4.5 mm",
+   "unit": "mm",
+   "comment": "anchor side plates reach +/- this; the band runs between them"
+  },
+  {
+   "name": "STOP_X",
+   "expression": "5 mm",
+   "unit": "mm",
+   "comment": "outer edge of the stop tabs on the prox and dist tongues"
   },
   {
    "name": "Z_S_TOP",
@@ -303,15 +353,159 @@
   },
   {
    "name": "Z_FLOOR",
-   "expression": "Z_P_BOT - FLOOR_T",
+   "expression": "Z_P_BOT - FLOOR_T - 90 mm",
    "unit": "mm",
-   "comment": "underside of the cartridge floor"
+   "comment": "underside of the shared cartridge floor (includes L3S depth)"
   },
   {
    "name": "R_HORN",
    "expression": "BASE_R - GEAR_MOD * GEAR_Z",
    "unit": "mm",
    "comment": "servo horn radius (gear centre distance)"
+  },
+  {
+   "name": "Z_IF",
+   "expression": "Z_S_TOP",
+   "unit": "mm",
+   "comment": "top of the interface plate (the cartridge's top plate); the gear layer is above it"
+  },
+  {
+   "name": "IF_T",
+   "expression": "3 mm",
+   "unit": "mm",
+   "comment": "interface plate thickness"
+  },
+  {
+   "name": "IF_R",
+   "expression": "37 mm",
+   "unit": "mm",
+   "comment": "radius of the 3 clamp screws (M3, from below at finger angle + 60), the 2 dowels and the orientation pin"
+  },
+  {
+   "name": "LUG_H",
+   "expression": "6 mm",
+   "unit": "mm",
+   "comment": "palm clamp lug height above the cartridge floor; it holds the M3 insert"
+  },
+  {
+   "name": "LUG_W",
+   "expression": "10 mm",
+   "unit": "mm",
+   "comment": "palm clamp lug width (tangential); holds a slide-in M3 nut"
+  },
+  {
+   "name": "SCREW_D",
+   "expression": "3 mm",
+   "unit": "mm",
+   "comment": "clamp screws M3: mount -> cartridge floor -> palm lug"
+  },
+  {
+   "name": "NUT_T_LUG",
+   "expression": "2.6 mm",
+   "unit": "mm",
+   "comment": "M3 nut pocket height in a palm lug (nut slides in from the inner face)"
+  },
+  {
+   "name": "DOWEL_D",
+   "expression": "3 mm",
+   "unit": "mm",
+   "comment": "2 printed Ø3 locating pegs under the palm plate; they locate the interface plate (sets the gear mesh)"
+  },
+  {
+   "name": "COUPLER_D",
+   "expression": "5 mm",
+   "unit": "mm",
+   "comment": "tendon coupler: keyhole clip on the cartridge leader; the palm tendon ends in a crimp bead that hooks into it"
+  },
+  {
+   "name": "COUPLER_L",
+   "expression": "8 mm",
+   "unit": "mm",
+   "comment": "coupler length"
+  },
+  {
+   "name": "Z_CPL",
+   "expression": "Z_IF - IF_T - 7 mm",
+   "unit": "mm",
+   "comment": "coupler centre (fingers open, tendons just taut); reached through the palm windows"
+  },
+  {
+   "name": "WINDOW_W",
+   "expression": "12 mm",
+   "unit": "mm",
+   "comment": "palm shell window at each finger, for hooking / unhooking the coupler"
+  },
+  {
+   "name": "WINDOW_H",
+   "expression": "14 mm",
+   "unit": "mm",
+   "comment": "window height, centred on Z_CPL"
+  },
+  {
+   "name": "RATCHET_D",
+   "expression": "14 mm",
+   "unit": "mm",
+   "comment": "ratchet hub under each spool drum (face ratchet, RATCHET_N teeth; the drum clicks round to take up slack)"
+  },
+  {
+   "name": "RATCHET_T",
+   "expression": "2 mm",
+   "unit": "mm",
+   "comment": "ratchet hub thickness (the drum above it is SPOOL_W - RATCHET_T)"
+  },
+  {
+   "name": "RATCHET_N",
+   "expression": "36",
+   "unit": "",
+   "comment": "ratchet teeth: 10 deg = 0.87 mm of tendon on the Ø10 drum per click"
+  },
+  {
+   "name": "RING_Z",
+   "expression": "110",
+   "unit": "",
+   "comment": "ring teeth on the finger side = 2 (BASE_R - GEAR_MOD GEAR_Z / 2) / GEAR_MOD; it meshes each sector where the A6 pinion would"
+  },
+  {
+   "name": "RING_Z2",
+   "expression": "60",
+   "unit": "",
+   "comment": "ring teeth on the drive side (a second gear on the same part, one layer down)"
+  },
+  {
+   "name": "RING_PIN_Z",
+   "expression": "20",
+   "unit": "",
+   "comment": "A4 servo pinion; swivel = (RING_PIN_Z / RING_Z2) (RING_Z / GEAR_Z) servo = 1.22 x servo"
+  },
+  {
+   "name": "R_RING_PIN",
+   "expression": "GEAR_MOD * (RING_Z2 + RING_PIN_Z) / 2",
+   "unit": "mm",
+   "comment": "A4 servo horn radius"
+  },
+  {
+   "name": "AXLE_D",
+   "expression": "3 mm",
+   "unit": "mm",
+   "comment": "ring axle: an M3 x 10 screw from below, threading itself into the A4 centre boss; the ring turns on its shank"
+  },
+  {
+   "name": "YOKE_W",
+   "expression": "6 mm",
+   "unit": "mm",
+   "comment": "yoke arm width"
+  },
+  {
+   "name": "YOKE_T",
+   "expression": "4 mm",
+   "unit": "mm",
+   "comment": "yoke thickness"
+  },
+  {
+   "name": "Z_YOKE",
+   "expression": "Z_CPL - COUPLER_L / 2 - 6 mm",
+   "unit": "mm",
+   "comment": "yoke top with the fingers open (it travels down ~11 mm to full curl)"
   }
  ]
 }

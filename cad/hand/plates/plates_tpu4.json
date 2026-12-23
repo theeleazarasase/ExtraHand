@@ -1,0 +1,119 @@
+[
+ {
+  "plate": 1,
+  "plate_name": "Grip pads (TPU 95A)",
+  "name": "pad_prox_1",
+  "extents_mm": [
+   10.6,
+   6.3,
+   13.6
+  ],
+  "walls": 4,
+  "infill_pct": 30,
+  "overhang_mm2": 9
+ },
+ {
+  "plate": 1,
+  "plate_name": "Grip pads (TPU 95A)",
+  "name": "pad_prox_2",
+  "extents_mm": [
+   10.6,
+   6.3,
+   13.6
+  ],
+  "walls": 4,
+  "infill_pct": 30,
+  "overhang_mm2": 9
+ },
+ {
+  "plate": 1,
+  "plate_name": "Grip pads (TPU 95A)",
+  "name": "pad_prox_3",
+  "extents_mm": [
+   10.6,
+   6.3,
+   13.6
+  ],
+  "walls": 4,
+  "infill_pct": 30,
+  "overhang_mm2": 9
+ },
+ {
+  "plate": 1,
+  "plate_name": "Grip pads (TPU 95A)",
+  "name": "pad_prox_4",
+  "extents_mm": [
+   10.6,
+   6.3,
+   13.6
+  ],
+  "walls": 4,
+  "infill_pct": 30,
+  "overhang_mm2": 9
+ },
+ {
+  "plate": 1,
+  "plate_name": "Grip pads (TPU 95A)",
+  "name": "pad_dist_1",
+  "extents_mm": [
+   13.6,
+   6.0,
+   20.3
+  ],
+  "walls": 4,
+  "infill_pct": 30,
+  "overhang_mm2": 14
+ },
+ {
+  "plate": 1,
+  "plate_name": "Grip pads (TPU 95A)",
+  "name": "pad_dist_2",
+  "extents_mm": [
+   13.6,
+   6.0,
+   20.3
+  ],
+  "walls": 4,
+  "infill_pct": 30,
+  "overhang_mm2": 14
+ },
+ {
+  "plate": 1,
+  "plate_name": "Grip pads (TPU 95A)",
+  "name": "pad_dist_3",
+  "extents_mm": [
+   13.6,
+   6.0,
+   20.3
+  ],
+  "walls": 4,
+  "infill_pct": 30,
+  "overhang_mm2": 14
+ },
+ {
+  "plate": 1,
+  "plate_name": "Grip pads (TPU 95A)",
+  "name": "pad_dist_4",
+  "extents_mm": [
+   13.6,
+   6.0,
+   20.3
+  ],
+  "walls": 4,
+  "infill_pct": 30,
+  "overhang_mm2": 14
+ },
+ {
+  "plate": 1,
+  "plate_name": "Grip pads (TPU 95A)",
+  "name": "palm_pad",
+  "extents_mm": [
+   22.0,
+   22.0,
+   3.0
+  ],
+  "walls": 4,
+  "infill_pct": 30,
+  "overhang_mm2": 0
+ }
+]

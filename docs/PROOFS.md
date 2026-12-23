@@ -1,7 +1,7 @@
-# Proofs for the platform paper
+# Proofs
 
 These are the stability and feasibility arguments behind the arm controller (`arm_6dof/control/controller.py`) and the hand study
-([CORL_PLATFORM_PLAN.md](CORL_PLATFORM_PLAN.md) §4).
+(`sim/`).
 
 **Ogata, *Modern Control Engineering*, 5th ed. (2010).** Section and page numbers are the book's own printed numbers.
 - **§10–8 and Problem A–10–15 (pp. 794–795, 845–846):** the Lyapunov matrix equation AᵀP + PA = −Q.
@@ -63,7 +63,7 @@ Next apply LaSalle's invariance principle [L–1]: trajectories converge to the 
 
 **When the model is wrong (ĝ ≠ g).** Let Δg = ĝ − g. The equilibrium moves to the solution of K_p e = Δg(q_d + e). If K_p > sup ‖∂Δg/∂q‖, that solution is unique and stable, and ‖e‖ ≤ ‖K_p⁻¹‖ · sup‖Δg‖ (Tomei 1991). For the budget arm, an unknown 0.5 kg payload gives Δg ≈ 3.3 N·m at J2. The bound ‖e‖ ≤ Δg/K_p,J2 with K_p,J2 = M_jj ω_n² gives the "payload est. 0 kg" row: 21 mm at the tool.
 
-**Not covered (state these in the paper):**
+**Not covered:**
 - torque saturation at the peak limits
 - the 1 kHz discrete implementation (but ω_n = 12 rad/s is about 500 times slower than the sample rate, so the continuous-time argument is a good approximation; compare Ogata §7–9 / Ch. 8)
 - the printed reducers' backlash
@@ -83,19 +83,19 @@ The fingertip velocities are v = J(q) q̇.
 
 This is a **rank / range condition** on the reduced matrix G_ij = [t_iᵀ J_i; t_jᵀ J_j; n_iᵀ J_i; n_jᵀ J_j] S. It has the same structure as Ogata's controllability rank test (§9–6): a configuration that fails it cannot reach the rotating state, whatever the controller does.
 
-**Predictions to test with RL** (computed in the extraHand twin session):
+**What the condition predicts** (computed in `sim/extrahand_rank.py`):
 
 | Config | Why | Predicted rotation |
 |---|---|---|
 | **A3, A1** | swivel locked, so t_iᵀJ_i S = 0 | bounded only |
-| **A4** | coupled symmetric swivel: the tangential motions of the three fingers are tied together, so the holding pair cannot turn the object while the third finger releases | bounded only (*to be confirmed numerically*) |
+| **A4** | coupled symmetric swivel: the tangential motions of the three fingers are tied together, so the holding pair cannot turn the object while the third finger releases | bounded only |
 | **A6** | independent swivels | the condition holds |
 
-The paper's evidence then has two parts: the analytic table, and RL policies that never exceed the bound in the configurations that fail it.
+The numerical results are in `sim/results_extrahand_rank.md`. Training RL policies against this bound is future work.
 
 ## Proof 3: underactuated finger statics (design rule for spring rates)
 
-This is a placeholder for the grasp-stability analysis of the two-joint tendon finger (Birglen, Laliberté & Gosselin, *Underactuated Robotic Hands*, 2008).
+An outline only: the full analysis of the two-joint tendon finger has not been written out (Birglen, Laliberté & Gosselin, *Underactuated Robotic Hands*, 2008).
 - **What it gives:** the contact forces f = J⁻ᵀ(T r − K_s θ), from the tendon tension T, the moment arms r and the spring stiffness K_s.
 - **What it decides:** the spring stiffnesses for which the finger does not **eject** the object, i.e. both phalanx forces stay ≥ 0 over the range of grasp.
 - **Where it comes from:** this is the same mechanism our Model O twin already models.

@@ -1,0 +1,691 @@
+[
+ {
+  "plate": 1,
+  "plate_name": "Palm, wrist and controller dock (black)",
+  "name": "palm4",
+  "extents_mm": [
+   73.7,
+   73.7,
+   57.0
+  ],
+  "walls": 5,
+  "infill_pct": 40,
+  "overhang_mm2": 607
+ },
+ {
+  "plate": 1,
+  "plate_name": "Palm, wrist and controller dock (black)",
+  "name": "wrist4",
+  "extents_mm": [
+   74.0,
+   73.7,
+   16.4
+  ],
+  "walls": 5,
+  "infill_pct": 40,
+  "overhang_mm2": 3647
+ },
+ {
+  "plate": 1,
+  "plate_name": "Palm, wrist and controller dock (black)",
+  "name": "dock",
+  "extents_mm": [
+   56.0,
+   104.0,
+   26.0
+  ],
+  "walls": 4,
+  "infill_pct": 20,
+  "overhang_mm2": 288
+ },
+ {
+  "plate": 1,
+  "plate_name": "Palm, wrist and controller dock (black)",
+  "name": "dock_lid",
+  "extents_mm": [
+   56.0,
+   104.0,
+   9.6
+  ],
+  "walls": 4,
+  "infill_pct": 20,
+  "overhang_mm2": 3805
+ },
+ {
+  "plate": 2,
+  "plate_name": "Housings x4 (black)",
+  "name": "pod_1",
+  "extents_mm": [
+   57.4,
+   32.6,
+   52.8
+  ],
+  "walls": 4,
+  "infill_pct": 30,
+  "overhang_mm2": 1407
+ },
+ {
+  "plate": 2,
+  "plate_name": "Housings x4 (black)",
+  "name": "pod_2",
+  "extents_mm": [
+   57.4,
+   32.6,
+   52.8
+  ],
+  "walls": 4,
+  "infill_pct": 30,
+  "overhang_mm2": 1407
+ },
+ {
+  "plate": 2,
+  "plate_name": "Housings x4 (black)",
+  "name": "pod_3",
+  "extents_mm": [
+   57.4,
+   32.6,
+   52.8
+  ],
+  "walls": 4,
+  "infill_pct": 30,
+  "overhang_mm2": 1407
+ },
+ {
+  "plate": 2,
+  "plate_name": "Housings x4 (black)",
+  "name": "pod_4",
+  "extents_mm": [
+   32.6,
+   57.4,
+   52.8
+  ],
+  "walls": 4,
+  "infill_pct": 30,
+  "overhang_mm2": 1407
+ },
+ {
+  "plate": 3,
+  "plate_name": "Fingers x4 (black)",
+  "name": "prox_n_1",
+  "extents_mm": [
+   61.6,
+   17.7,
+   11.6
+  ],
+  "walls": 5,
+  "infill_pct": 60,
+  "overhang_mm2": 289
+ },
+ {
+  "plate": 3,
+  "plate_name": "Fingers x4 (black)",
+  "name": "prox_n_2",
+  "extents_mm": [
+   61.6,
+   17.7,
+   11.6
+  ],
+  "walls": 5,
+  "infill_pct": 60,
+  "overhang_mm2": 289
+ },
+ {
+  "plate": 3,
+  "plate_name": "Fingers x4 (black)",
+  "name": "prox_n_3",
+  "extents_mm": [
+   61.6,
+   17.7,
+   11.6
+  ],
+  "walls": 5,
+  "infill_pct": 60,
+  "overhang_mm2": 289
+ },
+ {
+  "plate": 3,
+  "plate_name": "Fingers x4 (black)",
+  "name": "prox_n_4",
+  "extents_mm": [
+   17.7,
+   61.6,
+   11.6
+  ],
+  "walls": 5,
+  "infill_pct": 60,
+  "overhang_mm2": 289
+ },
+ {
+  "plate": 3,
+  "plate_name": "Fingers x4 (black)",
+  "name": "prox_p_1",
+  "extents_mm": [
+   17.7,
+   61.6,
+   6.7
+  ],
+  "walls": 5,
+  "infill_pct": 60,
+  "overhang_mm2": 24
+ },
+ {
+  "plate": 3,
+  "plate_name": "Fingers x4 (black)",
+  "name": "prox_p_2",
+  "extents_mm": [
+   61.6,
+   17.7,
+   6.7
+  ],
+  "walls": 5,
+  "infill_pct": 60,
+  "overhang_mm2": 24
+ },
+ {
+  "plate": 3,
+  "plate_name": "Fingers x4 (black)",
+  "name": "prox_p_3",
+  "extents_mm": [
+   17.7,
+   61.6,
+   6.7
+  ],
+  "walls": 5,
+  "infill_pct": 60,
+  "overhang_mm2": 24
+ },
+ {
+  "plate": 3,
+  "plate_name": "Fingers x4 (black)",
+  "name": "prox_p_4",
+  "extents_mm": [
+   61.6,
+   17.7,
+   6.7
+  ],
+  "walls": 5,
+  "infill_pct": 60,
+  "overhang_mm2": 24
+ },
+ {
+  "plate": 3,
+  "plate_name": "Fingers x4 (black)",
+  "name": "dist_1",
+  "extents_mm": [
+   40.2,
+   17.4,
+   18.2
+  ],
+  "walls": 5,
+  "infill_pct": 60,
+  "overhang_mm2": 280
+ },
+ {
+  "plate": 3,
+  "plate_name": "Fingers x4 (black)",
+  "name": "dist_2",
+  "extents_mm": [
+   40.2,
+   17.4,
+   18.2
+  ],
+  "walls": 5,
+  "infill_pct": 60,
+  "overhang_mm2": 280
+ },
+ {
+  "plate": 3,
+  "plate_name": "Fingers x4 (black)",
+  "name": "dist_3",
+  "extents_mm": [
+   17.4,
+   40.2,
+   18.2
+  ],
+  "walls": 5,
+  "infill_pct": 60,
+  "overhang_mm2": 280
+ },
+ {
+  "plate": 3,
+  "plate_name": "Fingers x4 (black)",
+  "name": "dist_4",
+  "extents_mm": [
+   40.2,
+   17.4,
+   18.2
+  ],
+  "walls": 5,
+  "infill_pct": 60,
+  "overhang_mm2": 280
+ },
+ {
+  "plate": 4,
+  "plate_name": "Servo carriers x4 (silver)",
+  "name": "carrier_1",
+  "extents_mm": [
+   77.3,
+   38.4,
+   19.2
+  ],
+  "walls": 6,
+  "infill_pct": 60,
+  "overhang_mm2": 145
+ },
+ {
+  "plate": 4,
+  "plate_name": "Servo carriers x4 (silver)",
+  "name": "carrier_2",
+  "extents_mm": [
+   77.3,
+   38.4,
+   19.2
+  ],
+  "walls": 6,
+  "infill_pct": 60,
+  "overhang_mm2": 145
+ },
+ {
+  "plate": 4,
+  "plate_name": "Servo carriers x4 (silver)",
+  "name": "carrier_3",
+  "extents_mm": [
+   38.4,
+   77.3,
+   19.2
+  ],
+  "walls": 6,
+  "infill_pct": 60,
+  "overhang_mm2": 145
+ },
+ {
+  "plate": 4,
+  "plate_name": "Servo carriers x4 (silver)",
+  "name": "carrier_4",
+  "extents_mm": [
+   38.4,
+   77.3,
+   19.2
+  ],
+  "walls": 6,
+  "infill_pct": 60,
+  "overhang_mm2": 145
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "link_1",
+  "extents_mm": [
+   47.4,
+   11.6,
+   3.0
+  ],
+  "walls": 6,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "link_2",
+  "extents_mm": [
+   47.4,
+   11.6,
+   3.0
+  ],
+  "walls": 6,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "link_3",
+  "extents_mm": [
+   47.4,
+   11.6,
+   3.0
+  ],
+  "walls": 6,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "link_4",
+  "extents_mm": [
+   47.4,
+   11.6,
+   3.0
+  ],
+  "walls": 6,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "coupler_1",
+  "extents_mm": [
+   6.5,
+   50.2,
+   2.6
+  ],
+  "walls": 6,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "coupler_2",
+  "extents_mm": [
+   6.5,
+   50.2,
+   2.6
+  ],
+  "walls": 6,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "coupler_3",
+  "extents_mm": [
+   50.2,
+   6.5,
+   2.6
+  ],
+  "walls": 6,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "coupler_4",
+  "extents_mm": [
+   6.5,
+   50.2,
+   2.6
+  ],
+  "walls": 6,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "cap_1",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "cap_2",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "cap_3",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "cap_4",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "cap_5",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "cap_6",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "cap_7",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "cap_8",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "cap_9",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "cap_10",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "cap_11",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "cap_12",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "cap_13",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "cap_14",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "cap_15",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "cap_16",
+  "extents_mm": [
+   10.4,
+   10.4,
+   1.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "collar4",
+  "extents_mm": [
+   75.2,
+   75.2,
+   2.3
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 0
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "badge1",
+  "extents_mm": [
+   21.1,
+   18.3,
+   5.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 286
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "badge2",
+  "extents_mm": [
+   18.3,
+   21.1,
+   5.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 286
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "badge3",
+  "extents_mm": [
+   21.1,
+   18.3,
+   5.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 286
+ },
+ {
+  "plate": 5,
+  "plate_name": "Links, caps, badges, collar (silver)",
+  "name": "badge4",
+  "extents_mm": [
+   18.3,
+   21.1,
+   5.2
+  ],
+  "walls": 4,
+  "infill_pct": 100,
+  "overhang_mm2": 286
+ }
+]

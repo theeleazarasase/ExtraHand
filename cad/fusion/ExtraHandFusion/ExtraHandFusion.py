@@ -8,9 +8,11 @@ Each run:
   1. adds missing User Parameters from extrahand_defaults.json (Modify > Change Parameters); edited values are
      never overwritten
   2. rebuilds the components from the CURRENT parameter values, using the shared feature list in
-     extrahand_geometry.py: palm (12-station ring), A6 cartridge cage, ISO 9409-1-50 mount, and per finger
-     station: base (swivel shaft + sector gear), proximal, distal, A6 drive (servo envelopes, pinion, spool, idler)
-     — station components are built once and placed at each finger angle
+     extrahand_geometry.py: palm (12-station ring, clamp lugs, dowel bosses, coupler windows), ISO 9409-1-50 mount,
+     per finger station: base (swivel shaft + sector gear), proximal, distal; and ALL FOUR actuation cartridges
+     (A6, A4, A3, A1) on the shared interface, plus the swivel zero clips (tool). Only the cartridge named in
+     extrahand_defaults.json ("cartridge") is shown; the others and the clips are built but hidden, so swapping
+     in Fusion is a light-bulb toggle. Station components are built once and placed at each finger angle.
   3. adds revolute joints swivel / prox / dist for every finger, with limits from the parameters
   4. exports the truth for the Python side -> cad/out/fusion/: params.json, one STL per body (hand frame, home
      pose), extrahand.step
@@ -30,6 +32,7 @@ LOG = os.path.join(HERE, "last_run.log")
 app = ui = design = root = None
 SIGN = {"x": 1.0, "y": 1.0, "z": 1.0}
 KINDS = []                                              # (component name, kind, part, body)
+CART = {}                                               # component name -> cartridge (None = hand, "tool")
 
 def log(msg):
     with open(LOG, "a", encoding="utf-8") as f: f.write(msg + "\n")
@@ -92,16 +95,17 @@ def cyl(comp, name, axis, c, d_expr, a0_expr, len_expr, op="new", body=None):
     sk.sketchDimensions.addDiameterDimension(circ, _sp(sk, p3[0] + off[0], p3[1] + off[1], p3[2] + off[2])).parameter.expression = d_expr
     return extrude(comp, sk.profiles.item(0), axis, len_expr, op, body, name)
 
-def prism(comp, name, pts, z0, z1, op="new", body=None):
-    """Closed polygon (station or hand frame, mm) on a z plane, extruded up to z1."""
+def prism(comp, name, pts, z0, z1, op="new", body=None, axis="z"):
+    """Closed polygon (station or hand frame, mm) on a z plane (pts (x, y)) or a y plane (pts (x, z)), extruded from
+    z0 to z1 along that axis."""
     z0, z1 = ev(ex(z0)), ev(ex(z1))
-    sk = comp.sketches.add(plane(comp, "z", f"{z0:.4f} mm", f"{name} > plane")); sk.name = name
+    sk = comp.sketches.add(plane(comp, axis, f"{z0:.4f} mm", f"{name} > plane")); sk.name = name
     lines = sk.sketchCurves.sketchLines
-    q = [_sp(sk, x, y, z0) for x, y in pts]
+    q = [_sp(sk, *_p3(axis, (u, v), z0)) for u, v in pts]
     first = prev = lines.addByTwoPoints(q[0], q[1])
     for k in range(2, len(q)): prev = lines.addByTwoPoints(prev.endSketchPoint, q[k])
     lines.addByTwoPoints(prev.endSketchPoint, first.startSketchPoint)
-    return extrude(comp, sk.profiles.item(0), "z", f"{z1 - z0:.4f} mm", op, body, name)
+    return extrude(comp, sk.profiles.item(0), axis, f"{z1 - z0:.4f} mm", op, body, name)
 
 def combine(comp, target, tools, name):
     col = adsk.core.ObjectCollection.create()
@@ -209,9 +213,9 @@ def export_truth(occ):
             fn = f"{inst}__{kind}__{part}.stl"
             if not stl_export(em, body.createForAssemblyContext(o), os.path.join(EXPORT, fn)):
                 log(f"  EXPORT FAILED {fn}"); continue
-            parts.append(dict(instance=inst, kind=kind, part=part, file=fn, volume_cm3=round(float(body.volume), 3)))
+            parts.append(dict(instance=inst, cartridge=CART.get(cname), kind=kind, part=part, file=fn, volume_cm3=round(float(body.volume), 3)))
     json.dump(dict(source="Fusion > ExtraHandFusion.py", units="mm", frame="hand frame (palm face z = 0, +z palm normal), home pose",
-                   cartridge="A6", finger_angles_deg=list(ANGLES), parameters=params, parts=parts),
+                   cartridge=SHOWN, cartridges=list(geo.CARTRIDGES + geo.LINKAGE_CARTRIDGES), finger_angles_deg=list(ANGLES), parameters=params, parts=parts),
               open(os.path.join(EXPORT, "params.json"), "w", encoding="utf-8"), indent=1)
     em.execute(em.createSTEPExportOptions(os.path.join(EXPORT, f"{TAG}.step"), root))
     log(f"exported {len(parts)} STL + params.json + {TAG}.step -> {EXPORT}")
@@ -232,18 +236,18 @@ def measure_plane_signs(comp):
         bb = b.boundingBox; lo = {"x": bb.minPoint.x, "y": bb.minPoint.y, "z": bb.minPoint.z}[axis] * 10
         SIGN[axis] = 1.0 if lo > 5 else -1.0
 
-ANGLES = ()
+ANGLES = (); SHOWN = "A6"
 def run(context):
-    global app, ui, design, root, ANGLES
+    global app, ui, design, root, ANGLES, SHOWN
     try:
-        open(LOG, "w", encoding="utf-8").write("ExtraHandFusion run\n"); KINDS.clear()
+        open(LOG, "w", encoding="utf-8").write("ExtraHandFusion run\n"); KINDS.clear(); CART.clear()
         app = adsk.core.Application.get(); ui = app.userInterface
         design = adsk.fusion.Design.cast(app.activeProduct)
         if design is None or (design.rootComponent.occurrences.count and not any(o.component.name.startswith(TAG) for o in design.rootComponent.occurrences)):
             app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType); design = adsk.fusion.Design.cast(app.activeProduct)
         design.designType = adsk.fusion.DesignTypes.ParametricDesignType
         root = design.rootComponent
-        cfg = setup_parameters(); ANGLES = tuple(cfg["finger_angles_deg"])
+        cfg = setup_parameters(); ANGLES = tuple(cfg["finger_angles_deg"]); SHOWN = cfg.get("cartridge", "A6")
         for k in range(root.asBuiltJoints.count - 1, -1, -1):
             if root.asBuiltJoints.item(k).name.rstrip("0123456789") in ("swivel", "prox", "dist"): root.asBuiltJoints.item(k).deleteMe()
         for k in range(root.occurrences.count - 1, -1, -1):
@@ -252,17 +256,30 @@ def run(context):
         measure_plane_signs(probe.component); probe.deleteMe(); log(f"plane signs: {SIGN}")
 
         G = FusionBackend(ANGLES); occ = {}
-        for name, frame, fn in geo.components():
+        shown = cfg.get("cartridge", "A6")
+        linkage = shown in geo.LINKAGE_CARTRIDGES
+        for name, frame, fn, cart in geo.components():
             # build every component at identity (sketch space = component space), then place station copies
             o = root.occurrences.addNewComponent(adsk.core.Matrix3D.create()); comp = o.component; comp.name = f"{TAG} {name}"
             fn(G, comp)
             for k in range(comp.sketches.count): comp.sketches.item(k).isVisible = False
+            CART[comp.name] = cart
             if frame == "hand":
                 occ[name] = o
+            elif frame.startswith("station:"):                             # one finger only (per-finger geometry)
+                occ[name] = root.occurrences.addExistingComponent(comp, station_matrix(ANGLES[int(frame.split(":")[1])]))
+                o.deleteMe()
             else:
                 for k, a in enumerate(ANGLES):
-                    occ[f"{name}{k}"] = root.occurrences.addExistingComponent(comp, station_matrix(a))
+                    occ[geo.inst_name(name, k)] = root.occurrences.addExistingComponent(comp, station_matrix(a))
                 o.deleteMe()                                               # the build copy; the component stays referenced
+            visible = cart in (None, shown) or (linkage and cart == "fingerL")
+            if linkage and name in ("base", "prox", "dist"):
+                visible = False
+            for oc in occ.values():
+                if oc.component.name == comp.name and not visible:
+                    try: oc.isLightBulbOn = False
+                    except Exception: pass
             log(f"built {name} ({frame}): {comp.bRepBodies.count} bodies: " + ", ".join(comp.bRepBodies.item(k).name for k in range(comp.bRepBodies.count)))
         add_joints(occ, ANGLES); log("joints added")
         export_truth(occ)
@@ -273,7 +290,7 @@ def run(context):
         except Exception:
             pass
         r = ui.messageBox(f"extraHand built: {len(occ)} occurrences, {len(KINDS)} bodies per set, joints swivel/prox/dist x {len(ANGLES)}.\n"
-                          f"Exported to cad/out/fusion/.\n\nSave to Fusion project “{PROJECT}”?",
+                          f"Cartridge shown: {SHOWN} (toggle component visibility to swap).\nExported to cad/out/fusion/.\n\nSave to Fusion project “{PROJECT}”?",
                           "extraHand", adsk.core.MessageBoxButtonTypes.YesNoButtonType, adsk.core.MessageBoxIconTypes.QuestionIconType)
         if r == adsk.core.DialogResults.DialogYes: save_to_project(occ)
         log("DONE")
