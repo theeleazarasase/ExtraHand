@@ -3,7 +3,7 @@
 A robot hand built from identical finger cartridges, one motor per finger. Each cartridge slides in and out like a drawer with one 2 mm hex key.
 One Rust driver is written for both the simulated hand and the real one, and a live twin corrects the simulation from what the hand does.
 
-**Status:** designed, simulated and ready to print. No hand has been built yet, so every number below comes from CAD, calculation or simulation.
+**Status:** designed and simulated. Assembly and first tests are expected on December 23, 2026. Until a hand has been tested, every number below comes from CAD, calculation or simulation.
 
 ![V2 and V3 picking and placing a can, a cube and a ball in MuJoCo](docs/media/extrahand_V2_V3_pick_and_place.gif)
 
